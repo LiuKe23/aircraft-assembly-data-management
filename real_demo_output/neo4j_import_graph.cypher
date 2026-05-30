@@ -1,0 +1,65 @@
+// Generated from demo_integrated.db graph_nodes / graph_edges
+MATCH (n:DemoEntity) DETACH DELETE n;
+CREATE INDEX ON :DemoEntity(node_id);
+CREATE INDEX ON :DemoEntity(node_type);
+CREATE INDEX ON :DemoEntity(source);
+
+MERGE (n:DemoEntity {node_id: '2孔修正1'}) SET n.node_type = 'Correction', n.label = '2孔修正1', n.source = '加工数据文件.xml';
+MERGE (n:DemoEntity {node_id: 'CATPart模型文件集合'}) SET n.node_type = 'DigitalModel/Object', n.label = 'CATPart模型文件集合', n.source = 'D:\\Projects\\data\\西飞离线活动翼面仿真';
+MERGE (n:DemoEntity {node_id: 'E-DOT-01'}) SET n.node_type = 'Equipment', n.label = 'E-DOT-01', n.source = 'process.csv/equipment.csv';
+MERGE (n:DemoEntity {node_id: 'E-DRILL-01'}) SET n.node_type = 'Equipment', n.label = 'E-DRILL-01', n.source = 'process.csv/equipment.csv';
+MERGE (n:DemoEntity {node_id: 'E-MEAS-01'}) SET n.node_type = 'Equipment', n.label = 'E-MEAS-01', n.source = 'process.csv/equipment.csv';
+MERGE (n:DemoEntity {node_id: 'P001'}) SET n.node_type = 'Product', n.label = 'BigPanel-1', n.source = 'product.csv';
+MERGE (n:DemoEntity {node_id: 'P002'}) SET n.node_type = 'Product', n.label = 'BigPanel-2', n.source = 'product.csv';
+MERGE (n:DemoEntity {node_id: 'PAR-DOT-1'}) SET n.node_type = 'Parameter', n.label = 'Vel=800mm/min', n.source = 'param.csv';
+MERGE (n:DemoEntity {node_id: 'PAR-DOT-2'}) SET n.node_type = 'Parameter', n.label = 'Press=0.3MPa', n.source = 'param.csv';
+MERGE (n:DemoEntity {node_id: 'PAR-DRILL-1'}) SET n.node_type = 'Parameter', n.label = 'RotVel=9000rpm', n.source = 'param.csv';
+MERGE (n:DemoEntity {node_id: 'PAR-DRILL-2'}) SET n.node_type = 'Parameter', n.label = 'FastVel=15000mm/min', n.source = 'param.csv';
+MERGE (n:DemoEntity {node_id: 'PAR-DRILL-3'}) SET n.node_type = 'Parameter', n.label = 'Deep=0.55mm', n.source = 'param.csv';
+MERGE (n:DemoEntity {node_id: 'PAR-MEAS-1'}) SET n.node_type = 'Parameter', n.label = 'Accuracy=±0.01mm', n.source = 'param.csv';
+MERGE (n:DemoEntity {node_id: 'PROC-DOT'}) SET n.node_type = 'Process', n.label = 'DottingStep', n.source = 'process.csv';
+MERGE (n:DemoEntity {node_id: 'PROC-DRILL'}) SET n.node_type = 'Process', n.label = 'DrillingStep', n.source = 'process.csv';
+MERGE (n:DemoEntity {node_id: 'PROC-MEAS'}) SET n.node_type = 'Process', n.label = 'HolesMeasStep', n.source = 'process.csv';
+MERGE (n:DemoEntity {node_id: 'Process2'}) SET n.node_type = 'XMLProcess', n.label = 'Process2', n.source = '加工数据文件.xml/工艺参数文件.xml';
+MERGE (n:DemoEntity {node_id: 'T001'}) SET n.node_type = 'Task', n.label = 'TK-1031-A', n.source = 'task.csv';
+MERGE (n:DemoEntity {node_id: 'T002'}) SET n.node_type = 'Task', n.label = 'TK-1031-B', n.source = 'task.csv';
+MERGE (n:DemoEntity {node_id: 'XF-HDYMZK 活动翼面机器人制孔详细评审方案20210518-CZD.pptx'}) SET n.node_type = 'DigitalModel/Object', n.label = 'XF-HDYMZK 活动翼面机器人制孔详细评审方案20210518-CZD.pptx', n.source = 'D:\\Projects\\data\\XF-HDYMZK 活动翼面机器人制孔详细评审方案20210518-CZD.pptx';
+MERGE (n:DemoEntity {node_id: 'ame_hdym.sql'}) SET n.node_type = 'DigitalModel/Object', n.label = 'ame_hdym.sql', n.source = 'D:\\Projects\\data\\ame_hdym.sql';
+MERGE (n:DemoEntity {node_id: 'ame_hdym1.sql'}) SET n.node_type = 'DigitalModel/Object', n.label = 'ame_hdym1.sql', n.source = 'D:\\Projects\\data\\ame_hdym1.sql';
+MERGE (n:DemoEntity {node_id: 'amezmj1.sql'}) SET n.node_type = 'DigitalModel/Object', n.label = 'amezmj1.sql', n.source = 'D:\\Projects\\data\\amezmj1.sql';
+MERGE (n:DemoEntity {node_id: '活动翼面机器人数据表.docx'}) SET n.node_type = 'DigitalModel/Object', n.label = '活动翼面机器人数据表.docx', n.source = 'D:\\Projects\\data\\活动翼面机器人数据表.docx';
+MERGE (n:DemoEntity {node_id: '点.35834'}) SET n.node_type = 'Feature/Hole', n.label = '点.35834 Index 113', n.source = '加工数据文件.xml';
+MERGE (n:DemoEntity {node_id: '点云结果.txt'}) SET n.node_type = 'DigitalModel/Object', n.label = '点云结果.txt', n.source = 'D:\\Projects\\data\\点云结果.txt';
+MERGE (n:DemoEntity {node_id: '缺陷图片.png'}) SET n.node_type = 'DigitalModel/Object', n.label = '缺陷图片.png', n.source = 'D:\\Projects\\data\\缺陷图片.png';
+
+MATCH (a:DemoEntity {node_id: 'P001'}), (b:DemoEntity {node_id: 'CATPart模型文件集合'}) MERGE (a)-[r:`hasModel`]->(b) SET r.relation = 'hasModel', r.source = 'D:\\Projects\\data\\西飞离线活动翼面仿真';
+MATCH (a:DemoEntity {node_id: 'P001'}), (b:DemoEntity {node_id: 'XF-HDYMZK 活动翼面机器人制孔详细评审方案20210518-CZD.pptx'}) MERGE (a)-[r:`hasModel`]->(b) SET r.relation = 'hasModel', r.source = 'D:\\Projects\\data\\XF-HDYMZK 活动翼面机器人制孔详细评审方案20210518-CZD.pptx';
+MATCH (a:DemoEntity {node_id: 'P001'}), (b:DemoEntity {node_id: 'ame_hdym.sql'}) MERGE (a)-[r:`hasModel`]->(b) SET r.relation = 'hasModel', r.source = 'D:\\Projects\\data\\ame_hdym.sql';
+MATCH (a:DemoEntity {node_id: 'P001'}), (b:DemoEntity {node_id: 'ame_hdym1.sql'}) MERGE (a)-[r:`hasModel`]->(b) SET r.relation = 'hasModel', r.source = 'D:\\Projects\\data\\ame_hdym1.sql';
+MATCH (a:DemoEntity {node_id: 'P001'}), (b:DemoEntity {node_id: 'amezmj1.sql'}) MERGE (a)-[r:`hasModel`]->(b) SET r.relation = 'hasModel', r.source = 'D:\\Projects\\data\\amezmj1.sql';
+MATCH (a:DemoEntity {node_id: 'P001'}), (b:DemoEntity {node_id: '活动翼面机器人数据表.docx'}) MERGE (a)-[r:`hasModel`]->(b) SET r.relation = 'hasModel', r.source = 'D:\\Projects\\data\\活动翼面机器人数据表.docx';
+MATCH (a:DemoEntity {node_id: 'P001'}), (b:DemoEntity {node_id: '点云结果.txt'}) MERGE (a)-[r:`hasModel`]->(b) SET r.relation = 'hasModel', r.source = 'D:\\Projects\\data\\点云结果.txt';
+MATCH (a:DemoEntity {node_id: 'P001'}), (b:DemoEntity {node_id: '缺陷图片.png'}) MERGE (a)-[r:`hasModel`]->(b) SET r.relation = 'hasModel', r.source = 'D:\\Projects\\data\\缺陷图片.png';
+MATCH (a:DemoEntity {node_id: 'PROC-DOT'}), (b:DemoEntity {node_id: 'E-DOT-01'}) MERGE (a)-[r:`allocatedTo`]->(b) SET r.relation = 'allocatedTo', r.source = 'process.csv';
+MATCH (a:DemoEntity {node_id: 'PROC-DOT'}), (b:DemoEntity {node_id: 'PAR-DOT-1'}) MERGE (a)-[r:`requiresResource`]->(b) SET r.relation = 'requiresResource', r.source = 'param.csv';
+MATCH (a:DemoEntity {node_id: 'PROC-DOT'}), (b:DemoEntity {node_id: 'PAR-DOT-2'}) MERGE (a)-[r:`requiresResource`]->(b) SET r.relation = 'requiresResource', r.source = 'param.csv';
+MATCH (a:DemoEntity {node_id: 'PROC-DRILL'}), (b:DemoEntity {node_id: 'E-DRILL-01'}) MERGE (a)-[r:`allocatedTo`]->(b) SET r.relation = 'allocatedTo', r.source = 'process.csv';
+MATCH (a:DemoEntity {node_id: 'PROC-DRILL'}), (b:DemoEntity {node_id: 'PAR-DRILL-1'}) MERGE (a)-[r:`requiresResource`]->(b) SET r.relation = 'requiresResource', r.source = 'param.csv';
+MATCH (a:DemoEntity {node_id: 'PROC-DRILL'}), (b:DemoEntity {node_id: 'PAR-DRILL-2'}) MERGE (a)-[r:`requiresResource`]->(b) SET r.relation = 'requiresResource', r.source = 'param.csv';
+MATCH (a:DemoEntity {node_id: 'PROC-DRILL'}), (b:DemoEntity {node_id: 'PAR-DRILL-3'}) MERGE (a)-[r:`requiresResource`]->(b) SET r.relation = 'requiresResource', r.source = 'param.csv';
+MATCH (a:DemoEntity {node_id: 'PROC-MEAS'}), (b:DemoEntity {node_id: 'E-MEAS-01'}) MERGE (a)-[r:`allocatedTo`]->(b) SET r.relation = 'allocatedTo', r.source = 'process.csv';
+MATCH (a:DemoEntity {node_id: 'PROC-MEAS'}), (b:DemoEntity {node_id: 'PAR-MEAS-1'}) MERGE (a)-[r:`requiresResource`]->(b) SET r.relation = 'requiresResource', r.source = 'param.csv';
+MATCH (a:DemoEntity {node_id: 'Process2'}), (b:DemoEntity {node_id: '点.35834'}) MERGE (a)-[r:`constrainedBy`]->(b) SET r.relation = 'constrainedBy', r.source = '加工数据文件.xml';
+MATCH (a:DemoEntity {node_id: 'T001'}), (b:DemoEntity {node_id: 'P001'}) MERGE (a)-[r:`operatesOn`]->(b) SET r.relation = 'operatesOn', r.source = 'task.csv';
+MATCH (a:DemoEntity {node_id: 'T001'}), (b:DemoEntity {node_id: 'PROC-DRILL'}) MERGE (a)-[r:`precedes_task`]->(b) SET r.relation = 'precedes_task', r.source = 'route.csv';
+MATCH (a:DemoEntity {node_id: 'T001'}), (b:DemoEntity {node_id: 'PROC-MEAS'}) MERGE (a)-[r:`precedes_task`]->(b) SET r.relation = 'precedes_task', r.source = 'route.csv';
+MATCH (a:DemoEntity {node_id: 'T001'}), (b:DemoEntity {node_id: 'PROC-DOT'}) MERGE (a)-[r:`requiresProcess`]->(b) SET r.relation = 'requiresProcess', r.source = 'route.csv';
+MATCH (a:DemoEntity {node_id: 'T002'}), (b:DemoEntity {node_id: 'P002'}) MERGE (a)-[r:`operatesOn`]->(b) SET r.relation = 'operatesOn', r.source = 'task.csv';
+MATCH (a:DemoEntity {node_id: 'T002'}), (b:DemoEntity {node_id: 'PROC-DRILL'}) MERGE (a)-[r:`precedes_task`]->(b) SET r.relation = 'precedes_task', r.source = 'route.csv';
+MATCH (a:DemoEntity {node_id: 'T002'}), (b:DemoEntity {node_id: 'PROC-MEAS'}) MERGE (a)-[r:`precedes_task`]->(b) SET r.relation = 'precedes_task', r.source = 'route.csv';
+MATCH (a:DemoEntity {node_id: 'T002'}), (b:DemoEntity {node_id: 'PROC-DOT'}) MERGE (a)-[r:`requiresProcess`]->(b) SET r.relation = 'requiresProcess', r.source = 'route.csv';
+MATCH (a:DemoEntity {node_id: '点.35834'}), (b:DemoEntity {node_id: '2孔修正1'}) MERGE (a)-[r:`requiresProcess`]->(b) SET r.relation = 'requiresProcess', r.source = '加工数据文件.xml';
+
+// Summary queries
+MATCH (n:DemoEntity) RETURN count(n) AS node_count;
+MATCH ()-[r]->() RETURN type(r) AS relation_type, count(r) AS edge_count ORDER BY relation_type;

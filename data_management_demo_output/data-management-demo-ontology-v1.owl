@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF
+  xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+  xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+  xmlns:owl="http://www.w3.org/2002/07/owl#"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+  xmlns:dmo="http://example.org/data-management-demo#">
+
+  <owl:Ontology rdf:about="http://example.org/data-management-demo">
+    <rdfs:label>Data Management Demo Ontology V1</rdfs:label>
+    <owl:versionInfo>DMO-V1</owl:versionInfo>
+  </owl:Ontology>
+
+  <owl:Class rdf:about="http://example.org/data-management-demo#ProductInstance"/>
+  <owl:Class rdf:about="http://example.org/data-management-demo#PanelInstance"/>
+  <owl:Class rdf:about="http://example.org/data-management-demo#HoleGroup"/>
+  <owl:Class rdf:about="http://example.org/data-management-demo#HoleFeature"/>
+  <owl:Class rdf:about="http://example.org/data-management-demo#TaskGroup"/>
+  <owl:Class rdf:about="http://example.org/data-management-demo#Task"/>
+  <owl:Class rdf:about="http://example.org/data-management-demo#Process"/>
+  <owl:Class rdf:about="http://example.org/data-management-demo#Equipment"/>
+  <owl:Class rdf:about="http://example.org/data-management-demo#DigitalModel"/>
+  <owl:Class rdf:about="http://example.org/data-management-demo#ProcessDocument"/>
+  <owl:Class rdf:about="http://example.org/data-management-demo#Image"/>
+  <owl:Class rdf:about="http://example.org/data-management-demo#Document"/>
+  <owl:Class rdf:about="http://example.org/data-management-demo#OntologyFile"/>
+
+  <owl:ObjectProperty rdf:about="http://example.org/data-management-demo#hasComponent">
+    <rdfs:domain rdf:resource="http://example.org/data-management-demo#ProductInstance"/>
+    <rdfs:range rdf:resource="http://example.org/data-management-demo#PanelInstance"/>
+    <rdfs:comment>ProductInstance -> PanelInstance</rdfs:comment>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="http://example.org/data-management-demo#hasHoleGroup">
+    <rdfs:domain rdf:resource="http://example.org/data-management-demo#PanelInstance"/>
+    <rdfs:range rdf:resource="http://example.org/data-management-demo#HoleGroup"/>
+    <rdfs:comment>PanelInstance -> HoleGroup</rdfs:comment>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="http://example.org/data-management-demo#contains">
+    <rdfs:comment>HoleGroup -> HoleFeature and TaskGroup -> Task</rdfs:comment>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="http://example.org/data-management-demo#operatesOn">
+    <rdfs:comment>TaskGroup -> PanelInstance and Task -> HoleGroup</rdfs:comment>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="http://example.org/data-management-demo#requiresProcess">
+    <rdfs:domain rdf:resource="http://example.org/data-management-demo#HoleGroup"/>
+    <rdfs:range rdf:resource="http://example.org/data-management-demo#Process"/>
+    <rdfs:comment>HoleGroup -> Process</rdfs:comment>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="http://example.org/data-management-demo#allocatedTo">
+    <rdfs:domain rdf:resource="http://example.org/data-management-demo#Task"/>
+    <rdfs:range rdf:resource="http://example.org/data-management-demo#Equipment"/>
+    <rdfs:comment>Task -> Equipment</rdfs:comment>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="http://example.org/data-management-demo#hasModel">
+    <rdfs:domain rdf:resource="http://example.org/data-management-demo#PanelInstance"/>
+    <rdfs:range rdf:resource="http://example.org/data-management-demo#DigitalModel"/>
+    <rdfs:comment>PanelInstance -> DigitalModel</rdfs:comment>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="http://example.org/data-management-demo#hasAttachment">
+    <rdfs:comment>HoleGroup -> ProcessDocument and HoleFeature -> Image</rdfs:comment>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="http://example.org/data-management-demo#usesOntology">
+    <rdfs:comment>Demo graph -> ontology version object</rdfs:comment>
+  </owl:ObjectProperty>
+</rdf:RDF>

@@ -1,0 +1,11 @@
+﻿category,data_item,source_file,fields,sample,project_indicator
+加工前数据,基准孔测量结果,加工数据文件.xml / bindata,"MeasureHoleID, X,Y,Z,Nx,Ny,Nz","点.35814, 点.35835",加工前测量基准孔及法向结果
+加工前数据,法向测量结果,加工数据文件.xml / 点位信息文件.xml,"Nx,Ny,Nz","点.35834: 0.0021,0.0634,-0.9980",加工前测量基准孔及法向结果
+加工中数据,孔位编号,加工数据文件.xml / holeschedule,"Name, Index, HoleID",点.35834 / Index 113,记录孔位编号
+加工中数据,压脚压力,工艺参数文件.xml / footpressinfo,"压脚压力, FootPress",Process2=20,记录压脚压力
+加工中数据,转速/进给速度,工艺参数文件.xml / drillprocess,"转轴转速, 进给速度, RotVel*, Vel*",Process2: 2500 / 600,记录转速、进给速度
+加工中数据,力/力矩/电流/功率,axisinfo SQL表结构,"CURRENT*, TORQUE*, POWER*",axisinfo包含多轴电流/力矩/功率字段,记录力、力矩、电流、主轴功率
+加工后数据,孔径/窝深,holesmeas / holediameas,"DiamMeasResult, CounterSink, Diameter",SQL表结构可承载测量结果,记录孔径、窝深
+辅助数据,设备/工艺/任务基础数据,product/task/route/process/equipment/param.csv,"productID, taskID, processID, equipmentID, paramName",P001 -> T001 -> PROC-DRILL -> E-DRILL-01,产品-工艺-任务-设备关系建模
+对象数据,点云/图像/模型/程序文件,点云结果.txt / 缺陷图片.png / CATPart / bindata,"path, size, object_type",缺陷图片.png；CATPart模型集合,非结构化/对象数据统一管理
+图谱关系,本体关系属性,F:\demo\本体.txt,"关系属性名称, Domain->Range","requiresProcess, allocatedTo, operatesOn",本体模型覆盖产品、工艺、设备、资源
