@@ -1,0 +1,42 @@
+<Root>
+	<Node Name="参考孔">
+		<Node Task="钻铆" Process="Process2">
+			<Node Name="翼面与梁肋的连接（上半普通区）YSA731-05-04EE">
+				<Node Index="0" Name="点.35716"/>
+			</Node>
+			<Node Name="翼面与梁肋的连接（下半普通区）YSA731-05-04EE"/>
+		</Node>
+	</Node>
+	<Node Name="自动化加工孔">
+		<Node Task="钻铆">
+			<Node Task="钻铆" Process="Process2">
+				<Node Name="翼面与梁肋的连接（上半普通区）YSA731-05-04EE">
+					<Node Name="点.35834" Index="113">
+						<X>24168.237</X>
+						<Y>-10702.010</Y>
+						<Z>2382.016</Z>
+						<Nx>0.0021</Nx>
+						<Ny>0.0634</Ny>
+						<Nz>-0.9980</Nz>
+						<壁板材料>NoMaterial</壁板材料>
+						<夹层厚度>0.000</夹层厚度>
+						<循环代码>Drill1</循环代码>
+						<ModifyNode Name="2孔修正1"/>
+					</Node>
+				</Node>
+			</Node>
+		</Node>
+	</Node>
+	<Node Name="修正工艺">
+		<Node Process="Process2" Task="钻铆">
+			<ModifyNode Name="2孔修正1">
+				<MeasureHoleCount>2</MeasureHoleCount>
+				<MeasureHoleID>点.35814,点.35835</MeasureHoleID>
+			</ModifyNode>
+			<ModifyNode Name="1孔修正1">
+				<MeasureHoleCount>1</MeasureHoleCount>
+				<MeasureHoleID>点.36656</MeasureHoleID>
+			</ModifyNode>
+		</Node>
+	</Node>
+</Root>

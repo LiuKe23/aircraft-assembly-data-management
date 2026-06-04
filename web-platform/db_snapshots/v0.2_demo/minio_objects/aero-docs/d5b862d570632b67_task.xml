@@ -1,0 +1,7 @@
+<Task id="Task001">
+  <ProductId>ProductA</ProductId>
+  <Holes>
+    <HoleRef>Hole120</HoleRef>
+  </Holes>
+  <AssignedMachine>M01</AssignedMachine>
+</Task>

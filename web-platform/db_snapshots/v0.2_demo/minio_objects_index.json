@@ -1,0 +1,115 @@
+{
+  "snapshot": "v0.2_demo",
+  "created_at": "2026-06-04T09:27:54",
+  "endpoint": "localhost:9000",
+  "objects": [
+    {
+      "bucket": "aero-images",
+      "object_key": "quality/defect-sample.png",
+      "local_path": "minio_objects/aero-images/01a60609763eee32_defect-sample.png",
+      "size": 324283,
+      "etag": "c3fa05721b57fb0d3f2a0dcbba8305ea",
+      "content_type": "image/png",
+      "last_modified": "2026-05-27T01:38:58+00:00"
+    },
+    {
+      "bucket": "aero-docs",
+      "object_key": "XF-HDYMZK 活动翼面机器人制孔详细评审方案20210518-CZD.pptx",
+      "local_path": "minio_objects/aero-docs/067d785e55b090ac_XF-HDYMZK 活动翼面机器人制孔详细评审方案20210518-CZD.pptx",
+      "size": 23266151,
+      "etag": "24cffc13224f32cb5739dea922c9ae98-5",
+      "content_type": "application/octet-stream",
+      "last_modified": "2026-04-02T13:18:07+00:00"
+    },
+    {
+      "bucket": "aero-docs",
+      "object_key": "process/process_params.xml",
+      "local_path": "minio_objects/aero-docs/99872068a37a8d55_process_params.xml",
+      "size": 206,
+      "etag": "af8901b3e42aa6eddc75629047d53765",
+      "content_type": "application/octet-stream",
+      "last_modified": "2026-05-24T07:58:58+00:00"
+    },
+    {
+      "bucket": "aero-docs",
+      "object_key": "process/task.xml",
+      "local_path": "minio_objects/aero-docs/d5b862d570632b67_task.xml",
+      "size": 155,
+      "etag": "e0acc299f68cde03325d6c6b2358612e",
+      "content_type": "application/octet-stream",
+      "last_modified": "2026-05-24T07:58:59+00:00"
+    },
+    {
+      "bucket": "aero-docs",
+      "object_key": "process/加工数据文件.xml",
+      "local_path": "minio_objects/aero-docs/a97bb7fcf5608ed9_加工数据文件.xml",
+      "size": 1305,
+      "etag": "70254af6ff6a5a87508fa962914082e2",
+      "content_type": "application/octet-stream",
+      "last_modified": "2026-05-24T07:58:59+00:00"
+    },
+    {
+      "bucket": "aero-docs",
+      "object_key": "process/工艺参数文件.xml",
+      "local_path": "minio_objects/aero-docs/307d369b0147b336_工艺参数文件.xml",
+      "size": 645,
+      "etag": "473cba1d4f0b3914e62c6d0ae0a3aa80",
+      "content_type": "application/octet-stream",
+      "last_modified": "2026-05-24T07:58:59+00:00"
+    },
+    {
+      "bucket": "aero-docs",
+      "object_key": "process/工艺映射文件.xml",
+      "local_path": "minio_objects/aero-docs/f4b26dad65b45821_工艺映射文件.xml",
+      "size": 492,
+      "etag": "9abda43467b6c3dfb570fab406884c28",
+      "content_type": "application/octet-stream",
+      "last_modified": "2026-05-24T07:58:59+00:00"
+    },
+    {
+      "bucket": "aero-geometry",
+      "object_key": "holes.xml",
+      "local_path": "minio_objects/aero-geometry/88e45679c6cd3847_holes.xml",
+      "size": 297,
+      "etag": "0c67e6206c0abb9762a38b70ecdce7b9",
+      "content_type": "application/octet-stream",
+      "last_modified": "2026-04-02T13:18:07+00:00"
+    },
+    {
+      "bucket": "aero-geometry",
+      "object_key": "product_geometry.xml",
+      "local_path": "minio_objects/aero-geometry/42f15f09a6cac531_product_geometry.xml",
+      "size": 109,
+      "etag": "69cff7a65232839f432f0db031a32259",
+      "content_type": "application/octet-stream",
+      "last_modified": "2026-04-02T13:18:07+00:00"
+    },
+    {
+      "bucket": "aero-geometry",
+      "object_key": "qianyuan203.stp",
+      "local_path": "minio_objects/aero-geometry/f4e16dc72352ea9a_qianyuan203.stp",
+      "size": 30105169,
+      "etag": "193bc3e335ad67bc70522cb1fda479a9-6",
+      "content_type": "application/octet-stream",
+      "last_modified": "2026-04-02T13:18:07+00:00"
+    },
+    {
+      "bucket": "aero-ontology",
+      "object_key": "5536C20000G25v1.owl",
+      "local_path": "minio_objects/aero-ontology/057ab7be3bd9813f_5536C20000G25v1.owl",
+      "size": 56615,
+      "etag": "dc2d356d408622318c7c6fabb664492e",
+      "content_type": "application/octet-stream",
+      "last_modified": "2026-04-02T13:18:07+00:00"
+    },
+    {
+      "bucket": "aero-ontology",
+      "object_key": "data-management-demo-ontology-v1.owl",
+      "local_path": "minio_objects/aero-ontology/b5cd181bd521e265_data-management-demo-ontology-v1.owl",
+      "size": 4059,
+      "etag": "1035617c0fb3d3154ea55fb4827ea617",
+      "content_type": "application/rdf+xml",
+      "last_modified": "2026-05-27T01:38:59+00:00"
+    }
+  ]
+}

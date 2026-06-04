@@ -1,0 +1,17 @@
+<Processes>
+	<Process1>
+		<紧固件编号>YSA731-05-03EE</紧固件编号>
+		<叠层层数>2</叠层层数>
+		<材料类型>CFRTP A1</材料类型>
+	</Process1>
+	<Process2>
+		<紧固件编号>YSA731-05-04EE</紧固件编号>
+		<叠层层数>2</叠层层数>
+		<材料类型>CFRTP A1</材料类型>
+	</Process2>
+	<Process3>
+		<紧固件编号>YSA731-05-05EE</紧固件编号>
+		<叠层层数>2</叠层层数>
+		<材料类型>CFRTP A1</材料类型>
+	</Process3>
+</Processes>

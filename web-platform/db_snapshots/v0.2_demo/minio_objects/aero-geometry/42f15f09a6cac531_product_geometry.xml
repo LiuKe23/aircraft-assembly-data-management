@@ -1,0 +1,4 @@
+<Product id="ProductA">
+  <Name>BigWingPanelA</Name>
+  <GeometryFile>productA.step</GeometryFile>
+</Product>

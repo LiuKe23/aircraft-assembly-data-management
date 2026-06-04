@@ -1,0 +1,6 @@
+fastapi
+uvicorn[standard]
+pydantic
+mysql-connector-python
+neo4j
+minio

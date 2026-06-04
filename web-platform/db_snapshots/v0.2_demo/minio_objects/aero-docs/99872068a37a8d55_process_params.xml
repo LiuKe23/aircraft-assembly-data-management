@@ -1,0 +1,9 @@
+<Processes>
+  <Process id="Process1">
+    <Name>StandardDrill6mm</Name>
+    <Material>Al</Material>
+    <SpindleSpeed>3000</SpindleSpeed>
+    <Feed>300</Feed>
+    <Tool>T12</Tool>
+  </Process>
+</Processes>

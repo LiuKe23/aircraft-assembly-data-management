@@ -1,0 +1,11 @@
+<Holes>
+  <Hole id="Hole119">
+    <X>120.5</X><Y>33.7</Y><Z>15.0</Z><Diameter>6</Diameter>
+  </Hole>
+  <Hole id="Hole120">
+    <X>122.3</X><Y>35.7</Y><Z>15.0</Z><Diameter>6</Diameter>
+  </Hole>
+  <Hole id="Hole121">
+    <X>125.0</X><Y>38.0</Y><Z>15.0</Z><Diameter>10</Diameter>
+  </Hole>
+</Holes>

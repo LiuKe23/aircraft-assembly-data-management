@@ -1,0 +1,800 @@
+<?xml version="1.0"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+         xmlns:owl="http://www.w3.org/2002/07/owl#"
+         xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+         xmlns:ppr="http://www.example.org/aircraft_assembly#">
+  <owl:Ontology rdf:about="http://www.example.org/aircraft_assembly"/>
+
+  <owl:Class rdf:about="http://www.example.org/aircraft_assembly#Product"/>
+  <owl:Class rdf:about="http://www.example.org/aircraft_assembly#SubAssembly"><rdfs:subClassOf rdf:resource="http://www.example.org/aircraft_assembly#Product"/></owl:Class>
+  <owl:Class rdf:about="http://www.example.org/aircraft_assembly#Part"><rdfs:subClassOf rdf:resource="http://www.example.org/aircraft_assembly#Product"/></owl:Class>
+  <owl:Class rdf:about="http://www.example.org/aircraft_assembly#Process"/>
+  <owl:Class rdf:about="http://www.example.org/aircraft_assembly#Requirement"/>
+  <owl:Class rdf:about="http://www.example.org/aircraft_assembly#ProcessRequirement"><rdfs:subClassOf rdf:resource="http://www.example.org/aircraft_assembly#Requirement"/></owl:Class>
+  <owl:Class rdf:about="http://www.example.org/aircraft_assembly#ToleranceRequirement"><rdfs:subClassOf rdf:resource="http://www.example.org/aircraft_assembly#Requirement"/></owl:Class>
+  <owl:Class rdf:about="http://www.example.org/aircraft_assembly#Resource"/>
+
+  <owl:ObjectProperty rdf:about="http://www.example.org/aircraft_assembly#hasComponent"/>
+  <owl:ObjectProperty rdf:about="http://www.example.org/aircraft_assembly#hasProcess"/>
+  <owl:ObjectProperty rdf:about="http://www.example.org/aircraft_assembly#hasRequirement"/>
+  <owl:ObjectProperty rdf:about="http://www.example.org/aircraft_assembly#usesResource"/>
+  <owl:DatatypeProperty rdf:about="http://www.example.org/aircraft_assembly#requireCapability"/>
+  <owl:DatatypeProperty rdf:about="http://www.example.org/aircraft_assembly#hasCapability"/>
+
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#5536C20000G25">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Product"/>
+    <rdfs:label>垂直尾翼前缘装配连接</rdfs:label>
+    <ppr:hasProcess rdf:resource="http://www.example.org/aircraft_assembly#Proc_5536C20000G25_1"/>
+    <ppr:hasProcess rdf:resource="http://www.example.org/aircraft_assembly#Proc_5536C20000G25_2"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Proc_5536C20000G25_1">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Process"/>
+    <rdfs:label>连接</rdfs:label>
+    <ppr:requireCapability>连接</ppr:requireCapability>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Proc_5536C20000G25_1"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#Tool_力矩扳手"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#MS20426AD3-4"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#MS20426AD3-5"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#MS20426AD3-6"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#MS20426AD3-7"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#MS20605R3W3"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#MS21076L3N"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#NAS1195DD3XH"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#NAS1580V3T4G"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#NAS1580V3T5G"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#NAS1580V3T6G"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#NAS1580V3T7G"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#NAS8703-3"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#CFBL1003AG6-3"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#CFBL1003AG6-4"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#CFBL1004AG6-3"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#CFNT1001TB6"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Proc_5536C20000G25_1">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ProcessRequirement"/>
+    <ppr:processType>连接</ppr:processType>
+    <ppr:processContent>涉及多种螺栓、螺母、铆钉的安装</ppr:processContent>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Proc_5536C20000G25_2">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Process"/>
+    <rdfs:label>密封</rdfs:label>
+    <ppr:requireCapability>密封</ppr:requireCapability>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Proc_5536C20000G25_2"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#Tool_密封枪"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Proc_5536C20000G25_2">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ProcessRequirement"/>
+    <ppr:processType>密封</ppr:processType>
+    <ppr:processContent>复合材料与金属结构间永久性连接的紧固件用(CMS-SL-106)，复合材料结构间永久性连接的紧固件用(CMS-SL-104)，可卸结构连接的紧固件用(CMS-SL-107)</ppr:processContent>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#5536C21000G43">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#SubAssembly"/>
+    <rdfs:label>1#前缘壁板</rdfs:label>
+    <ppr:hasProcess rdf:resource="http://www.example.org/aircraft_assembly#Proc_5536C21000G43_1"/>
+    <ppr:hasProcess rdf:resource="http://www.example.org/aircraft_assembly#Proc_5536C21000G43_2"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Proc_5536C21000G43_1">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Process"/>
+    <rdfs:label>密封</rdfs:label>
+    <ppr:requireCapability>密封</ppr:requireCapability>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Proc_5536C21000G43_1"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#Tool_密封枪"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Proc_5536C21000G43_1">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ProcessRequirement"/>
+    <ppr:processType>密封</ppr:processType>
+    <ppr:processContent>复合材料零件机加边按EN15进行边缘密封</ppr:processContent>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Proc_5536C21000G43_2">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Process"/>
+    <rdfs:label>粘接</rdfs:label>
+    <ppr:requireCapability>粘接</ppr:requireCapability>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Proc_5536C21000G43_2"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#Tool_热压罐"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Proc_5536C21000G43_2">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ProcessRequirement"/>
+    <ppr:processType>粘接</ppr:processType>
+    <ppr:processContent>金属蒙皮与玻璃纤维粘接(CMS-AD-302)</ppr:processContent>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#5536C22000G43">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#SubAssembly"/>
+    <rdfs:label>2#前缘壁板</rdfs:label>
+    <ppr:hasProcess rdf:resource="http://www.example.org/aircraft_assembly#Proc_5536C22000G43_1"/>
+    <ppr:hasProcess rdf:resource="http://www.example.org/aircraft_assembly#Proc_5536C22000G43_2"/>
+    <ppr:hasProcess rdf:resource="http://www.example.org/aircraft_assembly#Proc_5536C22000G43_3"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Proc_5536C22000G43_1">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Process"/>
+    <rdfs:label>密封</rdfs:label>
+    <ppr:requireCapability>密封</ppr:requireCapability>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Proc_5536C22000G43_1"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#Tool_密封枪"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Proc_5536C22000G43_1">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ProcessRequirement"/>
+    <ppr:processType>密封</ppr:processType>
+    <ppr:processContent>复合材料零件机加边按EN15进行边缘密封</ppr:processContent>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Proc_5536C22000G43_2">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Process"/>
+    <rdfs:label>粘接</rdfs:label>
+    <ppr:requireCapability>粘接</ppr:requireCapability>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Proc_5536C22000G43_2"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#Tool_热压罐"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Proc_5536C22000G43_2">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ProcessRequirement"/>
+    <ppr:processType>粘接</ppr:processType>
+    <ppr:processContent>粘接1：金属蒙皮与玻璃纤维粘接(CMS-AD-302)；粘接2：口盖与垫片间粘接(CMS-AD-306)；</ppr:processContent>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Proc_5536C22000G43_3">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Process"/>
+    <rdfs:label>喷漆</rdfs:label>
+    <ppr:requireCapability>喷漆</ppr:requireCapability>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Proc_5536C22000G43_3"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#Tool_喷枪"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Proc_5536C22000G43_3">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ProcessRequirement"/>
+    <ppr:processType>喷漆</ppr:processType>
+    <ppr:processContent>喷漆1：防静电涂层(CMS-CT-223)；喷漆2：防腐蚀环氧底漆(CMS-CT-201)</ppr:processContent>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#5536C23000G43">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#SubAssembly"/>
+    <rdfs:label>3#前缘壁板</rdfs:label>
+    <ppr:hasProcess rdf:resource="http://www.example.org/aircraft_assembly#Proc_5536C23000G43_1"/>
+    <ppr:hasProcess rdf:resource="http://www.example.org/aircraft_assembly#Proc_5536C23000G43_2"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Proc_5536C23000G43_1">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Process"/>
+    <rdfs:label>密封</rdfs:label>
+    <ppr:requireCapability>密封</ppr:requireCapability>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Proc_5536C23000G43_1"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#Tool_密封枪"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Proc_5536C23000G43_1">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ProcessRequirement"/>
+    <ppr:processType>密封</ppr:processType>
+    <ppr:processContent>复合材料零件机加边按EN15进行边缘密封</ppr:processContent>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Proc_5536C23000G43_2">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Process"/>
+    <rdfs:label>喷漆</rdfs:label>
+    <ppr:requireCapability>喷漆</ppr:requireCapability>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Proc_5536C23000G43_2"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#Tool_喷枪"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Proc_5536C23000G43_2">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ProcessRequirement"/>
+    <ppr:processType>喷漆</ppr:processType>
+    <ppr:processContent>外表面喷涂防腐蚀环氧涂层(CMS-CT-200)</ppr:processContent>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#5536C24000G43">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#SubAssembly"/>
+    <rdfs:label>4#前缘壁板</rdfs:label>
+    <ppr:hasProcess rdf:resource="http://www.example.org/aircraft_assembly#Proc_5536C24000G43_1"/>
+    <ppr:hasProcess rdf:resource="http://www.example.org/aircraft_assembly#Proc_5536C24000G43_2"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Proc_5536C24000G43_1">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Process"/>
+    <rdfs:label>密封</rdfs:label>
+    <ppr:requireCapability>密封</ppr:requireCapability>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Proc_5536C24000G43_1"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#Tool_密封枪"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Proc_5536C24000G43_1">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ProcessRequirement"/>
+    <ppr:processType>密封</ppr:processType>
+    <ppr:processContent>复合材料零件机加边按EN16进行边缘密封</ppr:processContent>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Proc_5536C24000G43_2">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Process"/>
+    <rdfs:label>喷漆</rdfs:label>
+    <ppr:requireCapability>喷漆</ppr:requireCapability>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Proc_5536C24000G43_2"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#Tool_喷枪"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Proc_5536C24000G43_2">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ProcessRequirement"/>
+    <ppr:processType>喷漆</ppr:processType>
+    <ppr:processContent>外表面喷涂防腐蚀环氧涂层(CMS-CT-201)</ppr:processContent>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#5536C21001G72">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Part"/>
+    <rdfs:label>1#前缘壁板金属蒙皮</rdfs:label>
+    <ppr:hasProcess rdf:resource="http://www.example.org/aircraft_assembly#Proc_5536C21001G72_1"/>
+    <ppr:hasProcess rdf:resource="http://www.example.org/aircraft_assembly#Proc_5536C21001G72_2"/>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Tol_Margin_5536C21001G72"/>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Tol_Hole_5536C21001G72"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Proc_5536C21001G72_1">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Process"/>
+    <rdfs:label>共固化</rdfs:label>
+    <ppr:requireCapability>共固化</ppr:requireCapability>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Proc_5536C21001G72_1"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#Tool_真空吸盘"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Proc_5536C21001G72_1">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ProcessRequirement"/>
+    <ppr:processType>共固化</ppr:processType>
+    <ppr:processContent>与复材层压板及蜂窝零件共固化</ppr:processContent>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Proc_5536C21001G72_2">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Process"/>
+    <rdfs:label>胶接</rdfs:label>
+    <ppr:requireCapability>胶接</ppr:requireCapability>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Proc_5536C21001G72_2"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#Tool_真空吸盘"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Proc_5536C21001G72_2">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ProcessRequirement"/>
+    <ppr:processType>胶接</ppr:processType>
+    <ppr:processContent>胶接面需磷酸阳极化</ppr:processContent>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Tol_Margin_5536C21001G72">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ToleranceRequirement"/>
+    <ppr:feature>余量</ppr:feature>
+    <ppr:value>+5mm</ppr:value>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Tol_Hole_5536C21001G72">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ToleranceRequirement"/>
+    <ppr:feature>耳片孔</ppr:feature>
+    <ppr:value>Ø6.35mm</ppr:value>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#5536C21003G71">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Part"/>
+    <rdfs:label>1#前缘壁板胶接蒙皮</rdfs:label>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Tol_Margin_5536C21003G71"/>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Tol_Hole_5536C21003G71"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Tol_Margin_5536C21003G71">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ToleranceRequirement"/>
+    <ppr:feature>余量</ppr:feature>
+    <ppr:value>+5mm</ppr:value>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Tol_Hole_5536C21003G71">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ToleranceRequirement"/>
+    <ppr:feature>耳片孔</ppr:feature>
+    <ppr:value>Ø6.35mm</ppr:value>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#5536C21005G72">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Part"/>
+    <rdfs:label>1#前缘壁板芯子</rdfs:label>
+    <ppr:hasProcess rdf:resource="http://www.example.org/aircraft_assembly#Proc_5536C21005G72_1"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Proc_5536C21005G72_1">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Process"/>
+    <rdfs:label>共固化</rdfs:label>
+    <ppr:requireCapability>共固化</ppr:requireCapability>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Proc_5536C21005G72_1"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#Tool_真空吸盘"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Proc_5536C21005G72_1">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ProcessRequirement"/>
+    <ppr:processType>共固化</ppr:processType>
+    <ppr:processContent>与复材层压板及金属蒙皮零件共固化</ppr:processContent>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#5536C22001G72">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Part"/>
+    <rdfs:label>2#前缘壁板金属蒙皮</rdfs:label>
+    <ppr:hasProcess rdf:resource="http://www.example.org/aircraft_assembly#Proc_5536C22001G72_1"/>
+    <ppr:hasProcess rdf:resource="http://www.example.org/aircraft_assembly#Proc_5536C22001G72_2"/>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Tol_Margin_5536C22001G72"/>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Tol_Hole_5536C22001G72"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Proc_5536C22001G72_1">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Process"/>
+    <rdfs:label>共固化</rdfs:label>
+    <ppr:requireCapability>共固化</ppr:requireCapability>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Proc_5536C22001G72_1"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#Tool_真空吸盘"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Proc_5536C22001G72_1">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ProcessRequirement"/>
+    <ppr:processType>共固化</ppr:processType>
+    <ppr:processContent>与复材层压板及蜂窝零件共固化</ppr:processContent>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Proc_5536C22001G72_2">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Process"/>
+    <rdfs:label>胶接</rdfs:label>
+    <ppr:requireCapability>胶接</ppr:requireCapability>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Proc_5536C22001G72_2"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#Tool_真空吸盘"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Proc_5536C22001G72_2">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ProcessRequirement"/>
+    <ppr:processType>胶接</ppr:processType>
+    <ppr:processContent>胶接面需磷酸阳极化</ppr:processContent>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Tol_Margin_5536C22001G72">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ToleranceRequirement"/>
+    <ppr:feature>余量</ppr:feature>
+    <ppr:value>+5mm</ppr:value>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Tol_Hole_5536C22001G72">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ToleranceRequirement"/>
+    <ppr:feature>耳片孔</ppr:feature>
+    <ppr:value>Ø6.35mm</ppr:value>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#5536C22003G71">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Part"/>
+    <rdfs:label>2#前缘壁板胶接蒙皮</rdfs:label>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Tol_Margin_5536C22003G71"/>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Tol_Hole_5536C22003G71"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Tol_Margin_5536C22003G71">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ToleranceRequirement"/>
+    <ppr:feature>余量</ppr:feature>
+    <ppr:value>+5mm</ppr:value>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Tol_Hole_5536C22003G71">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ToleranceRequirement"/>
+    <ppr:feature>耳片孔</ppr:feature>
+    <ppr:value>Ø6.35mm</ppr:value>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#5536C22007G72">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Part"/>
+    <rdfs:label>口盖</rdfs:label>
+    <ppr:hasProcess rdf:resource="http://www.example.org/aircraft_assembly#Proc_5536C22007G72_1"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Proc_5536C22007G72_1">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Process"/>
+    <rdfs:label>喷漆</rdfs:label>
+    <ppr:requireCapability>喷漆</ppr:requireCapability>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Proc_5536C22007G72_1"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#Tool_喷枪"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Proc_5536C22007G72_1">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ProcessRequirement"/>
+    <ppr:processType>喷漆</ppr:processType>
+    <ppr:processContent>表面喷涂聚氨酯相容防腐蚀环氧底漆(CMS-CT-201|B类)</ppr:processContent>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#5536C22009G73">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Part"/>
+    <rdfs:label>支架</rdfs:label>
+    <ppr:hasProcess rdf:resource="http://www.example.org/aircraft_assembly#Proc_5536C22009G73_1"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Proc_5536C22009G73_1">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Process"/>
+    <rdfs:label>喷漆</rdfs:label>
+    <ppr:requireCapability>喷漆</ppr:requireCapability>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Proc_5536C22009G73_1"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#Tool_喷枪"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Proc_5536C22009G73_1">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ProcessRequirement"/>
+    <ppr:processType>喷漆</ppr:processType>
+    <ppr:processContent>表面涂耐流体环氧涂层(CMS-CT-202|1型4类)</ppr:processContent>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#5536C22011G72">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Part"/>
+    <rdfs:label>2#前缘壁板胶接芯子</rdfs:label>
+    <ppr:hasProcess rdf:resource="http://www.example.org/aircraft_assembly#Proc_5536C22011G72_1"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Proc_5536C22011G72_1">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Process"/>
+    <rdfs:label>共固化</rdfs:label>
+    <ppr:requireCapability>共固化</ppr:requireCapability>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Proc_5536C22011G72_1"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#Tool_真空吸盘"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Proc_5536C22011G72_1">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ProcessRequirement"/>
+    <ppr:processType>共固化</ppr:processType>
+    <ppr:processContent>与复材层压板及金属蒙皮零件共固化</ppr:processContent>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#5536C22013G72">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Part"/>
+    <rdfs:label>垫片</rdfs:label>
+    <ppr:hasProcess rdf:resource="http://www.example.org/aircraft_assembly#Proc_5536C22013G72_1"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Proc_5536C22013G72_1">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Process"/>
+    <rdfs:label>喷漆</rdfs:label>
+    <ppr:requireCapability>喷漆</ppr:requireCapability>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Proc_5536C22013G72_1"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#Tool_喷枪"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Proc_5536C22013G72_1">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ProcessRequirement"/>
+    <ppr:processType>喷漆</ppr:processType>
+    <ppr:processContent>表面涂耐流体环氧涂层(CMS-CT-202|1型4类)</ppr:processContent>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#5536C23001G72">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Part"/>
+    <rdfs:label>3#前缘壁板金属蒙皮</rdfs:label>
+    <ppr:hasProcess rdf:resource="http://www.example.org/aircraft_assembly#Proc_5536C23001G72_1"/>
+    <ppr:hasProcess rdf:resource="http://www.example.org/aircraft_assembly#Proc_5536C23001G72_2"/>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Tol_Margin_5536C23001G72"/>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Tol_Hole_5536C23001G72"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Proc_5536C23001G72_1">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Process"/>
+    <rdfs:label>共固化</rdfs:label>
+    <ppr:requireCapability>共固化</ppr:requireCapability>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Proc_5536C23001G72_1"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#Tool_真空吸盘"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Proc_5536C23001G72_1">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ProcessRequirement"/>
+    <ppr:processType>共固化</ppr:processType>
+    <ppr:processContent>与复材层压板及蜂窝零件共固化</ppr:processContent>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Proc_5536C23001G72_2">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Process"/>
+    <rdfs:label>胶接</rdfs:label>
+    <ppr:requireCapability>胶接</ppr:requireCapability>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Proc_5536C23001G72_2"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#Tool_真空吸盘"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Proc_5536C23001G72_2">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ProcessRequirement"/>
+    <ppr:processType>胶接</ppr:processType>
+    <ppr:processContent>胶接面需磷酸阳极化</ppr:processContent>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Tol_Margin_5536C23001G72">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ToleranceRequirement"/>
+    <ppr:feature>余量</ppr:feature>
+    <ppr:value>+5mm</ppr:value>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Tol_Hole_5536C23001G72">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ToleranceRequirement"/>
+    <ppr:feature>耳片孔</ppr:feature>
+    <ppr:value>Ø6.35mm</ppr:value>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#5536C23003G71">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Part"/>
+    <rdfs:label>3#前缘壁板胶接蒙皮</rdfs:label>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Tol_Margin_5536C23003G71"/>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Tol_Hole_5536C23003G71"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Tol_Margin_5536C23003G71">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ToleranceRequirement"/>
+    <ppr:feature>余量</ppr:feature>
+    <ppr:value>+5mm</ppr:value>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Tol_Hole_5536C23003G71">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ToleranceRequirement"/>
+    <ppr:feature>耳片孔</ppr:feature>
+    <ppr:value>Ø6.35mm</ppr:value>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#5536C23005G72">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Part"/>
+    <rdfs:label>3#前缘壁板芯子</rdfs:label>
+    <ppr:hasProcess rdf:resource="http://www.example.org/aircraft_assembly#Proc_5536C23005G72_1"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Proc_5536C23005G72_1">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Process"/>
+    <rdfs:label>共固化</rdfs:label>
+    <ppr:requireCapability>共固化</ppr:requireCapability>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Proc_5536C23005G72_1"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#Tool_真空吸盘"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Proc_5536C23005G72_1">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ProcessRequirement"/>
+    <ppr:processType>共固化</ppr:processType>
+    <ppr:processContent>与复材层压板及金属蒙皮零件共固化；蜂窝边缘倒角20±3°</ppr:processContent>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#5536C24001G72">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Part"/>
+    <rdfs:label>4#前缘壁板金属蒙皮</rdfs:label>
+    <ppr:hasProcess rdf:resource="http://www.example.org/aircraft_assembly#Proc_5536C24001G72_1"/>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Tol_Margin_5536C24001G72"/>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Tol_Hole_5536C24001G72"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Proc_5536C24001G72_1">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Process"/>
+    <rdfs:label>共固化</rdfs:label>
+    <ppr:requireCapability>共固化</ppr:requireCapability>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Proc_5536C24001G72_1"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#Tool_真空吸盘"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Proc_5536C24001G72_1">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ProcessRequirement"/>
+    <ppr:processType>共固化</ppr:processType>
+    <ppr:processContent>与复材层压板及蜂窝零件共固化；胶接面需磷酸阳极化</ppr:processContent>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Tol_Margin_5536C24001G72">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ToleranceRequirement"/>
+    <ppr:feature>余量</ppr:feature>
+    <ppr:value>+5mm</ppr:value>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Tol_Hole_5536C24001G72">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ToleranceRequirement"/>
+    <ppr:feature>耳片孔</ppr:feature>
+    <ppr:value>Ø6.35mm</ppr:value>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#5536C24003G71">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Part"/>
+    <rdfs:label>4#前缘壁板胶接蒙皮</rdfs:label>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Tol_Margin_5536C24003G71"/>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Tol_Hole_5536C24003G71"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Tol_Margin_5536C24003G71">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ToleranceRequirement"/>
+    <ppr:feature>余量</ppr:feature>
+    <ppr:value>+5mm</ppr:value>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Tol_Hole_5536C24003G71">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ToleranceRequirement"/>
+    <ppr:feature>耳片孔</ppr:feature>
+    <ppr:value>Ø6.35mm</ppr:value>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#5536C24005G72">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Part"/>
+    <rdfs:label>4#前缘壁板芯子</rdfs:label>
+    <ppr:hasProcess rdf:resource="http://www.example.org/aircraft_assembly#Proc_5536C24005G72_1"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Proc_5536C24005G72_1">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Process"/>
+    <rdfs:label>共固化</rdfs:label>
+    <ppr:requireCapability>共固化</ppr:requireCapability>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Proc_5536C24005G72_1"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#Tool_真空吸盘"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Proc_5536C24005G72_1">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ProcessRequirement"/>
+    <ppr:processType>共固化</ppr:processType>
+    <ppr:processContent>与复材层压板及金属蒙皮零件共固化</ppr:processContent>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#5536C20101G72">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Part"/>
+    <rdfs:label>角片</rdfs:label>
+    <ppr:hasProcess rdf:resource="http://www.example.org/aircraft_assembly#Proc_5536C20101G72_1"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Proc_5536C20101G72_1">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Process"/>
+    <rdfs:label>喷漆</rdfs:label>
+    <ppr:requireCapability>喷漆</ppr:requireCapability>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Proc_5536C20101G72_1"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#Tool_喷枪"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Proc_5536C20101G72_1">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ProcessRequirement"/>
+    <ppr:processType>喷漆</ppr:processType>
+    <ppr:processContent>表面涂耐流体环氧涂层(CMS-CT-202|1型4类)</ppr:processContent>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#5536C20201G72">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Part"/>
+    <rdfs:label>对接带板</rdfs:label>
+    <ppr:hasProcess rdf:resource="http://www.example.org/aircraft_assembly#Proc_5536C20201G72_1"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Proc_5536C20201G72_1">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Process"/>
+    <rdfs:label>喷漆</rdfs:label>
+    <ppr:requireCapability>喷漆</ppr:requireCapability>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Proc_5536C20201G72_1"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#Tool_喷枪"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Proc_5536C20201G72_1">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ProcessRequirement"/>
+    <ppr:processType>喷漆</ppr:processType>
+    <ppr:processContent>表面涂耐流体环氧涂层(CMS-CT-202|1型4类)</ppr:processContent>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#5536C20301G72">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Part"/>
+    <rdfs:label>对接带板</rdfs:label>
+    <ppr:hasProcess rdf:resource="http://www.example.org/aircraft_assembly#Proc_5536C20301G72_1"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Proc_5536C20301G72_1">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Process"/>
+    <rdfs:label>喷漆</rdfs:label>
+    <ppr:requireCapability>喷漆</ppr:requireCapability>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Proc_5536C20301G72_1"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#Tool_喷枪"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Proc_5536C20301G72_1">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ProcessRequirement"/>
+    <ppr:processType>喷漆</ppr:processType>
+    <ppr:processContent>表面涂耐流体环氧涂层(CMS-CT-202|1型4类)</ppr:processContent>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#5536C20401G72">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Part"/>
+    <rdfs:label>肋</rdfs:label>
+    <ppr:hasProcess rdf:resource="http://www.example.org/aircraft_assembly#Proc_5536C20401G72_1"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Proc_5536C20401G72_1">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Process"/>
+    <rdfs:label>喷漆</rdfs:label>
+    <ppr:requireCapability>喷漆</ppr:requireCapability>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Proc_5536C20401G72_1"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#Tool_喷枪"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Proc_5536C20401G72_1">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ProcessRequirement"/>
+    <ppr:processType>喷漆</ppr:processType>
+    <ppr:processContent>表面涂耐流体环氧涂层(CMS-CT-202|1型4类)</ppr:processContent>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#5536C20501G72">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Part"/>
+    <rdfs:label>对接带板</rdfs:label>
+    <ppr:hasProcess rdf:resource="http://www.example.org/aircraft_assembly#Proc_5536C20501G72_1"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Proc_5536C20501G72_1">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Process"/>
+    <rdfs:label>喷漆</rdfs:label>
+    <ppr:requireCapability>喷漆</ppr:requireCapability>
+    <ppr:hasRequirement rdf:resource="http://www.example.org/aircraft_assembly#Req_Proc_5536C20501G72_1"/>
+    <ppr:usesResource rdf:resource="http://www.example.org/aircraft_assembly#Tool_喷枪"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Req_Proc_5536C20501G72_1">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#ProcessRequirement"/>
+    <ppr:processType>喷漆</ppr:processType>
+    <ppr:processContent>表面涂耐流体环氧涂层(CMS-CT-202|1型4类)</ppr:processContent>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#CMS-SL-106_C类12级">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Resource"/>
+    <rdfs:label>密封剂</rdfs:label>
+    <ppr:hasCapability>密封</ppr:hasCapability>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#CMS-SL-104_C类8级">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Resource"/>
+    <rdfs:label>密封剂</rdfs:label>
+    <ppr:hasCapability>密封</ppr:hasCapability>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#CMS-SL-107_B类2级">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Resource"/>
+    <rdfs:label>密封剂</rdfs:label>
+    <ppr:hasCapability>密封</ppr:hasCapability>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#CMS-AD-306_I型4类">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Resource"/>
+    <rdfs:label>密封剂</rdfs:label>
+    <ppr:hasCapability>密封</ppr:hasCapability>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#CMS-AD-302_I型A级">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Resource"/>
+    <rdfs:label>密封剂</rdfs:label>
+    <ppr:hasCapability>粘接</ppr:hasCapability>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#CMS-CT-202_1型4类">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Resource"/>
+    <rdfs:label>涂料</rdfs:label>
+    <ppr:hasCapability>喷漆</ppr:hasCapability>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#MS20426AD3-4">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Resource"/>
+    <rdfs:label>沉头铆钉</rdfs:label>
+    <ppr:hasCapability>连接</ppr:hasCapability>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#MS20426AD3-5">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Resource"/>
+    <rdfs:label>沉头铆钉</rdfs:label>
+    <ppr:hasCapability>连接</ppr:hasCapability>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#MS20426AD3-6">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Resource"/>
+    <rdfs:label>沉头铆钉</rdfs:label>
+    <ppr:hasCapability>连接</ppr:hasCapability>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#MS20426AD3-7">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Resource"/>
+    <rdfs:label>实心铆钉</rdfs:label>
+    <ppr:hasCapability>连接</ppr:hasCapability>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#MS20605R3W3">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Resource"/>
+    <rdfs:label>抽芯铆钉</rdfs:label>
+    <ppr:hasCapability>连接</ppr:hasCapability>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#MS21076L3N">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Resource"/>
+    <rdfs:label>螺母</rdfs:label>
+    <ppr:hasCapability>连接</ppr:hasCapability>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#NAS1195DD3XH">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Resource"/>
+    <rdfs:label>垫圈</rdfs:label>
+    <ppr:hasCapability>连接</ppr:hasCapability>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#NAS1580V3T4G">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Resource"/>
+    <rdfs:label>沉头螺栓</rdfs:label>
+    <ppr:hasCapability>连接</ppr:hasCapability>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#NAS1580V3T5G">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Resource"/>
+    <rdfs:label>沉头螺栓</rdfs:label>
+    <ppr:hasCapability>连接</ppr:hasCapability>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#NAS1580V3T6G">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Resource"/>
+    <rdfs:label>沉头螺栓</rdfs:label>
+    <ppr:hasCapability>连接</ppr:hasCapability>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#NAS1580V3T7G">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Resource"/>
+    <rdfs:label>沉头螺栓</rdfs:label>
+    <ppr:hasCapability>连接</ppr:hasCapability>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#NAS8703-3">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Resource"/>
+    <rdfs:label>螺栓</rdfs:label>
+    <ppr:hasCapability>连接</ppr:hasCapability>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#CFBL1003AG6-3">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Resource"/>
+    <rdfs:label>螺栓</rdfs:label>
+    <ppr:hasCapability>连接</ppr:hasCapability>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#CFBL1003AG6-4">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Resource"/>
+    <rdfs:label>钛合金高锁螺栓</rdfs:label>
+    <ppr:hasCapability>连接</ppr:hasCapability>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#CFBL1004AG6-3">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Resource"/>
+    <rdfs:label>钛合金高锁螺栓</rdfs:label>
+    <ppr:hasCapability>连接</ppr:hasCapability>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#CFNT1001TB6">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Resource"/>
+    <rdfs:label>螺母</rdfs:label>
+    <ppr:hasCapability>连接</ppr:hasCapability>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#S19-01">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Resource"/>
+    <rdfs:label>铆枪</rdfs:label>
+    <ppr:hasCapability>连接</ppr:hasCapability>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Tool_力矩扳手">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Resource"/>
+    <rdfs:label>力矩扳手</rdfs:label>
+    <ppr:hasCapability>连接</ppr:hasCapability>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Tool_密封枪">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Resource"/>
+    <rdfs:label>密封枪</rdfs:label>
+    <ppr:hasCapability>密封</ppr:hasCapability>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Tool_热压罐">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Resource"/>
+    <rdfs:label>热压罐</rdfs:label>
+    <ppr:hasCapability>粘接</ppr:hasCapability>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Tool_喷枪">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Resource"/>
+    <rdfs:label>喷枪</rdfs:label>
+    <ppr:hasCapability>喷漆</ppr:hasCapability>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://www.example.org/aircraft_assembly#Tool_真空吸盘">
+    <rdf:type rdf:resource="http://www.example.org/aircraft_assembly#Resource"/>
+    <rdfs:label>真空吸盘</rdfs:label>
+    <ppr:hasCapability>共固化</ppr:hasCapability>
+  </owl:NamedIndividual>
+  <rdf:Description rdf:about="http://www.example.org/aircraft_assembly#5536C20000G25">
+    <ppr:hasComponent rdf:resource="http://www.example.org/aircraft_assembly#5536C21000G43"/>
+    <ppr:hasComponent rdf:resource="http://www.example.org/aircraft_assembly#5536C22000G43"/>
+    <ppr:hasComponent rdf:resource="http://www.example.org/aircraft_assembly#5536C23000G43"/>
+    <ppr:hasComponent rdf:resource="http://www.example.org/aircraft_assembly#5536C24000G43"/>
+    <ppr:hasComponent rdf:resource="http://www.example.org/aircraft_assembly#5536C20101G72"/>
+    <ppr:hasComponent rdf:resource="http://www.example.org/aircraft_assembly#5536C20201G72"/>
+    <ppr:hasComponent rdf:resource="http://www.example.org/aircraft_assembly#5536C20301G72"/>
+    <ppr:hasComponent rdf:resource="http://www.example.org/aircraft_assembly#5536C20401G72"/>
+    <ppr:hasComponent rdf:resource="http://www.example.org/aircraft_assembly#5536C20501G72"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.example.org/aircraft_assembly#5536C21000G43">
+    <ppr:hasComponent rdf:resource="http://www.example.org/aircraft_assembly#5536C21001G72"/>
+    <ppr:hasComponent rdf:resource="http://www.example.org/aircraft_assembly#5536C21003G71"/>
+    <ppr:hasComponent rdf:resource="http://www.example.org/aircraft_assembly#5536C21005G72"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.example.org/aircraft_assembly#5536C22000G43">
+    <ppr:hasComponent rdf:resource="http://www.example.org/aircraft_assembly#5536C22001G72"/>
+    <ppr:hasComponent rdf:resource="http://www.example.org/aircraft_assembly#5536C22003G71"/>
+    <ppr:hasComponent rdf:resource="http://www.example.org/aircraft_assembly#5536C22007G72"/>
+    <ppr:hasComponent rdf:resource="http://www.example.org/aircraft_assembly#5536C22009G73"/>
+    <ppr:hasComponent rdf:resource="http://www.example.org/aircraft_assembly#5536C22011G72"/>
+    <ppr:hasComponent rdf:resource="http://www.example.org/aircraft_assembly#5536C22013G72"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.example.org/aircraft_assembly#5536C23000G43">
+    <ppr:hasComponent rdf:resource="http://www.example.org/aircraft_assembly#5536C23001G72"/>
+    <ppr:hasComponent rdf:resource="http://www.example.org/aircraft_assembly#5536C23003G71"/>
+    <ppr:hasComponent rdf:resource="http://www.example.org/aircraft_assembly#5536C23005G72"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.example.org/aircraft_assembly#5536C24000G43">
+    <ppr:hasComponent rdf:resource="http://www.example.org/aircraft_assembly#5536C24001G72"/>
+    <ppr:hasComponent rdf:resource="http://www.example.org/aircraft_assembly#5536C24003G71"/>
+    <ppr:hasComponent rdf:resource="http://www.example.org/aircraft_assembly#5536C24005G72"/>
+  </rdf:Description>
+</rdf:RDF>
