@@ -9,12 +9,49 @@ from app.services.mock_data import MOCK_GRAPH_EDGES, MOCK_GRAPH_NODES
 
 GRAPH_LABELS = [
     "Product", "TaskDomain", "HoleFeature", "Task",
-    "Process", "ProcessPrameter", "Equipment", "DigitalModel", "ProcessDocument", "Image", "OntologyFile",
+    "Process", "ProcessPrameter", "Equipment", "DigitalModel", "ProcessDocument", "Image", "OntologyFile", "Attachment",
 ]
 GRAPH_RELATIONS = [
     "contains", "belongsTo", "operatesOn", "allocatedTo",
-    "requiresProcess", "hasProcessPram", "hasModel", "hasAttachment", "usesOntology",
+    "requiresProcess", "hasProcessPram", "hasAttachment",
 ]
+
+
+def looks_garbled(value: str) -> bool:
+    if not value:
+        return False
+    markers = ("??", "Ã", "Â", "ä", "å", "æ", "ç", "è", "é", "툽", "늴", "\ufffd")
+    if any(marker in value for marker in markers):
+        return True
+    return any(0x80 <= ord(char) <= 0xFF for char in value)
+
+
+def display_label(node_id: str, label: str | None, labels: list[str] | None = None) -> str:
+    clean = (label or "").strip()
+    if clean and not looks_garbled(clean):
+        return clean
+    labels = labels or []
+    if "TaskDomain" in labels and node_id.startswith("DOMAIN-"):
+        return f"Task Domain {node_id.removeprefix('DOMAIN-')}"
+    if "Product" in labels:
+        return f"Batch {node_id}"
+    if "Process" in labels and node_id == "PROC-DRILL":
+        return "Drilling Process"
+    if "ProcessDocument" in labels:
+        return clean if clean and "/" in clean and not looks_garbled(clean) else f"Process Document {node_id}"
+    return node_id
+
+
+def graph_display_label(node_id: str, label: str | None, labels: list[str] | None = None) -> str:
+    full = display_label(node_id, label, labels)
+    labels = labels or []
+    if any(item in labels for item in ("ProcessDocument", "Image", "DigitalModel", "OntologyFile")):
+        return full.rsplit("/", 1)[-1]
+    if "ProcessPrameter" in labels:
+        return node_id
+    if "TaskDomain" in labels and node_id.startswith("DOMAIN-"):
+        return f"Domain {node_id.removeprefix('DOMAIN-')}"
+    return full
 
 
 def compact_props(raw: dict[str, Any]) -> dict[str, Any]:
@@ -49,8 +86,10 @@ def rows_to_graph(rows: list[dict[str, Any]]) -> dict:
                 props = compact_props(node.get("props", {}))
                 nodes[node_id] = {
                     "id": node_id,
-                    "label": props.get("label") or node_id,
+                    "label": display_label(node_id, props.get("label"), labels),
+                    "displayLabel": graph_display_label(node_id, props.get("label"), labels),
                     "class": graph_label(labels),
+                    "parentClass": "Attachment" if "Attachment" in labels and graph_label(labels) != "Attachment" else "",
                     "props": props,
                 }
         for edge in row.get("edges", []) or []:
@@ -135,7 +174,7 @@ def node_detail(node_id: str) -> dict:
 
 
 def graph_options() -> list[dict]:
-    return safe_call(
+    rows = safe_call(
         lambda: run_cypher(
             """
             MATCH (n:DemoEntity {ontology_version_id:$version_id})
@@ -148,6 +187,9 @@ def graph_options() -> list[dict]:
         ),
         lambda exc: [],
     )
+    for row in rows:
+        row["label"] = display_label(row.get("node_id", ""), row.get("label"), row.get("labels", []))
+    return rows
 
 
 def available_labels() -> list[str]:

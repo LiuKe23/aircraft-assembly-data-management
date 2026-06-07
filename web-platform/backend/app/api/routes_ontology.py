@@ -6,6 +6,8 @@ from app.services.ontology_service import (
     add_relation,
     activate_version,
     classes,
+    complete_revision,
+    discard_revision,
     publish_version,
     relations,
     set_class_active,
@@ -53,6 +55,21 @@ def post_version(payload: dict):
 @router.post("/versions/{version_id}/activate")
 def post_activate_version(version_id: str):
     return activate_version(version_id)
+
+
+@router.post("/versions/{version_id}/complete")
+def post_complete_revision(version_id: str):
+    return complete_revision(version_id)
+
+
+@router.delete("/versions/{version_id}/revision")
+def delete_revision(version_id: str):
+    return discard_revision(version_id)
+
+
+@router.post("/versions/{version_id}/discard")
+def post_discard_revision(version_id: str):
+    return discard_revision(version_id)
 
 
 @router.post("/classes")

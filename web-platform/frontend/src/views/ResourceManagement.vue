@@ -3,7 +3,7 @@
     <div class="page-head">
       <div>
         <h2>数据资源管理</h2>
-        <p>统一管理 MySQL 结构化数据、Neo4j 图谱资源、MinIO 文件资源与数据同步记录。</p>
+        <p>统一管理 MySQL 结构化业务数据、Neo4j 图谱资源、MinIO 文件资源和中心端同步记录。</p>
       </div>
       <div class="head-actions">
         <button class="btn primary" @click="openWriteDialog('generate')">生成实例图</button>
@@ -32,8 +32,9 @@
           </el-table-column>
         </el-table>
       </IndustrialPanel>
+
       <IndustrialPanel title="文件资源目录">
-        <el-table :data="summary.files" size="small" height="260">
+        <el-table :data="summary.files || []" size="small" height="260">
           <el-table-column prop="bucket" label="bucket" />
           <el-table-column prop="object_key" label="object_key" />
           <el-table-column prop="content_type" label="类型" />
@@ -45,22 +46,36 @@
     <IndustrialPanel title="基于本体自动生成实例图过程">
       <div class="process-note">
         点击“生成实例图”后，系统从 <b>ame.holeschedule</b> 抽取下一条未生成来源，
-        写入 <b>data_integration_demo</b> 的产品批次、任务域、任务、孔特征、资源绑定业务表，
+        写入 <b>data_integration_demo</b> 中的产品批次、任务域、任务、孔特征和文件资源绑定等业务表，
         再由 Neo4j 中的本体类、关系和映射规则自动生成实例图。
       </div>
+
       <el-table :data="generationSteps" size="small" empty-text="尚未执行生成实例图">
         <el-table-column prop="step" label="步骤" width="180" />
         <el-table-column prop="detail" label="运行结果" />
       </el-table>
-      <el-table :data="generationCandidates" size="small" height="220" style="margin-top: 14px">
-        <el-table-column prop="source_id" label="来源ID" width="90" />
-        <el-table-column prop="source_table" label="来源表" width="130" />
-        <el-table-column prop="fixture_id" label="fixtureID" width="120" />
+
+      <div class="table-caption">ame.holeschedule 来源数据与中心端语义对象映射</div>
+      <el-table :data="generationCandidates" size="small" height="220" style="margin-top: 8px">
+        <el-table-column prop="source_id" label="来源序号" width="90" />
+        <el-table-column prop="source_table" label="来源表" width="150" />
+        <el-table-column prop="fixture_id" label="fixtureID" width="100" />
         <el-table-column prop="sortie_code" label="SortieCode" width="120" />
-        <el-table-column prop="source_task_id" label="TaskId" width="90" />
-        <el-table-column prop="hole_count" label="孔数" width="80" />
-        <el-table-column prop="generated_product_id" label="已生成产品" />
-        <el-table-column prop="generated_at" label="生成时间" />
+        <el-table-column prop="task_no" label="TaskId" width="90" />
+        <el-table-column prop="hole_count" label="孔数量" width="80" />
+        <el-table-column label="HoleID 范围" width="150">
+          <template #default="{ row }">{{ row.first_hole_id }} - {{ row.last_hole_id }}</template>
+        </el-table-column>
+        <el-table-column prop="product_id" label="映射为 Product" min-width="130" />
+        <el-table-column prop="domain_id" label="映射为 TaskDomain" min-width="150" />
+        <el-table-column label="入图状态" width="120">
+          <template #default="{ row }">
+            <span :class="['status-pill', row.generated_domain_id ? 'ok' : 'wait']">
+              {{ row.generated_domain_id ? '已生成' : '待生成' }}
+            </span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="generated_at" label="生成时间" min-width="160" />
       </el-table>
     </IndustrialPanel>
 
@@ -81,7 +96,7 @@
         <div>
           <strong>{{ writeDialogTitle }}</strong>
           <p>{{ writeDialogText }}</p>
-          <p class="confirm-note">该操作会写入 Neo4j 图谱；前端会向后端发送 confirm=true 后才执行。</p>
+          <p class="confirm-note">该操作会写入 MySQL 或 Neo4j；前端会向后端发送 confirm=true 后才执行。</p>
         </div>
       </div>
       <template #footer>
@@ -119,8 +134,8 @@ const writeAction = ref<WriteAction>('generate')
 const executing = ref(false)
 
 const sourceRows = computed(() => [
-  { name: 'MySQL', role: '业务主库', range: '任务、设备、任务域、映射字段', status: 'ONLINE' },
-  { name: 'Neo4j', role: '语义图谱库', range: '本体、映射、实例关系', status: 'ONLINE' },
+  { name: 'MySQL', role: '业务主库', range: '产品、任务、任务域、孔特征、设备状态', status: 'ONLINE' },
+  { name: 'Neo4j', role: '语义图谱库', range: '本体、映射、实例节点和实例关系', status: 'ONLINE' },
   { name: 'MinIO', role: '对象存储', range: '图片、工艺文档、数模文件', status: 'READY' }
 ])
 
@@ -129,13 +144,16 @@ const writeDialogTitle = computed(() => {
   if (writeAction.value === 'status') return '演示任务/设备状态同步'
   return '同步一次 MySQL 事件'
 })
-const writeDialogText = computed(() =>
-  writeAction.value === 'generate'
-    ? '系统将从 ame.holeschedule 选择下一条未生成来源，写入 data_integration_demo 的业务表，再按当前本体和映射规则生成 Neo4j 实例图。'
-    : writeAction.value === 'status'
-      ? '系统将先更新 MySQL 中一个任务的进度和一台设备的状态，触发 sync_outbox 事件，然后同步到 Neo4j。'
-      : '系统将读取 MySQL sync_outbox 中的待同步事件，并把任务进度、设备状态等变化写入 Neo4j。'
-)
+
+const writeDialogText = computed(() => {
+  if (writeAction.value === 'generate') {
+    return '系统将从 ame.holeschedule 选择下一条未生成来源，写入 data_integration_demo 的业务表，再按当前本体和映射规则生成 Neo4j 实例图。'
+  }
+  if (writeAction.value === 'status') {
+    return '系统将先更新 MySQL 中一个任务的进度和一台设备的状态，触发 sync_outbox 事件，然后同步到 Neo4j。'
+  }
+  return '系统将读取 MySQL sync_outbox 中的待同步事件，并把任务进度、设备状态等变化写入 Neo4j。'
+})
 
 async function load() {
   summary.value = await getResourceSummary()

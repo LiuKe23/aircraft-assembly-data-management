@@ -6,7 +6,7 @@ from app.services.legacy.data_access import mysql_rows, run_cypher, safe_call
 def summary() -> dict:
     mysql_summary = safe_call(
         lambda: {
-            "tasks": mysql_rows("SELECT COUNT(*) AS n FROM tasks")[0]["n"],
+            "tasks": mysql_rows("SELECT COUNT(*) AS n FROM task")[0]["n"],
             "outbox_synced": mysql_rows("SELECT COUNT(*) AS n FROM sync_outbox WHERE sync_status='SYNCED'")[0]["n"],
             "outbox_failed": mysql_rows("SELECT COUNT(*) AS n FROM sync_outbox WHERE sync_status='FAILED'")[0]["n"],
             "minio_objects": mysql_rows("SELECT COUNT(*) AS n FROM minio_objects")[0]["n"],

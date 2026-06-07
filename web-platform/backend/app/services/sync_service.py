@@ -114,7 +114,7 @@ def update_task_equipment_status_demo(confirm: bool = False) -> dict:
             cursor.execute(
                 """
                 SELECT taskID, progress, status
-                FROM tasks
+                FROM task
                 WHERE taskType='Task'
                 ORDER BY taskID
                 LIMIT 1
@@ -129,7 +129,7 @@ def update_task_equipment_status_demo(confirm: bool = False) -> dict:
             new_task_status = "DONE" if new_progress >= 100 else "RUNNING"
             cursor.execute(
                 """
-                UPDATE tasks
+                UPDATE task
                 SET progress=%s, status=%s, updated_at=NOW()
                 WHERE taskID=%s AND taskType='Task'
                 """,
@@ -139,7 +139,7 @@ def update_task_equipment_status_demo(confirm: bool = False) -> dict:
             cursor.execute(
                 """
                 SELECT equipment_id, status
-                FROM equipment_catalog
+                FROM equipment
                 ORDER BY equipment_id
                 LIMIT 1
                 """
@@ -150,7 +150,7 @@ def update_task_equipment_status_demo(confirm: bool = False) -> dict:
             next_equipment_status = "BUSY" if equipment.get("status") != "BUSY" else "IDLE"
             cursor.execute(
                 """
-                UPDATE equipment_catalog
+                UPDATE equipment
                 SET status=%s, updated_at=NOW()
                 WHERE equipment_id=%s
                 """,
@@ -210,7 +210,7 @@ def _ensure_generation_schema() -> None:
         cursor = conn.cursor()
         cursor.execute(
             """
-            CREATE TABLE IF NOT EXISTS products (
+            CREATE TABLE IF NOT EXISTS product (
               product_id VARCHAR(64) PRIMARY KEY,
               product_batch VARCHAR(64) NOT NULL,
               product_label VARCHAR(128) NOT NULL,
@@ -222,82 +222,110 @@ def _ensure_generation_schema() -> None:
         )
         cursor.execute(
             """
-            CREATE TABLE IF NOT EXISTS task_domains (
+            CREATE TABLE IF NOT EXISTS task_domain (
               domain_id VARCHAR(64) PRIMARY KEY,
               domain_code VARCHAR(64) NOT NULL,
               domain_name VARCHAR(128) NOT NULL,
               product_id VARCHAR(64) NOT NULL,
               task_id VARCHAR(64) NOT NULL,
               process_id VARCHAR(64) NOT NULL,
-              source_id INT NOT NULL,
+              equipment_id VARCHAR(64) NULL,
+              domain_seq INT NOT NULL,
               hole_count INT NOT NULL,
               generated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-              KEY idx_task_domains_product (product_id),
-              KEY idx_task_domains_task (task_id),
-              KEY idx_task_domains_process (process_id)
+              KEY idx_task_domain_product (product_id),
+              KEY idx_task_domain_task (task_id),
+              KEY idx_task_domain_process (process_id),
+              KEY idx_task_domain_equipment (equipment_id)
             ) DEFAULT CHARSET=utf8mb4
             """
         )
         cursor.execute(
             """
-            CREATE TABLE IF NOT EXISTS hole_features (
-              hole_id VARCHAR(96) PRIMARY KEY,
-              source_hole_id INT NOT NULL,
+            CREATE TABLE IF NOT EXISTS hole (
+              hole_id VARCHAR(64) NOT NULL,
               domain_id VARCHAR(64) NOT NULL,
               diameter_mm DECIMAL(10,3) NOT NULL,
               x DECIMAL(12,3) NOT NULL,
               y DECIMAL(12,3) NOT NULL,
               z DECIMAL(12,3) NOT NULL,
               generated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-              KEY idx_hole_features_domain (domain_id)
+              PRIMARY KEY (domain_id, hole_id),
+              KEY idx_hole_domain (domain_id)
             ) DEFAULT CHARSET=utf8mb4
             """
         )
         cursor.execute(
             """
-            CREATE TABLE IF NOT EXISTS process_pram (
+            CREATE TABLE IF NOT EXISTS hole_measurement (
+              measurement_id VARCHAR(96) PRIMARY KEY,
+              hole_id VARCHAR(96) NOT NULL,
+              domain_id VARCHAR(64) NOT NULL,
+              diameter_measured DECIMAL(10,3) NULL,
+              countersink_depth DECIMAL(10,3) NULL,
+              measured_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+              KEY idx_hole_measurement_hole (hole_id),
+              KEY idx_hole_measurement_domain (domain_id)
+            ) DEFAULT CHARSET=utf8mb4
+            """
+        )
+        cursor.execute(
+            """
+            CREATE TABLE IF NOT EXISTS hole_normal_correction (
+              correction_id VARCHAR(96) PRIMARY KEY,
+              hole_id VARCHAR(96) NOT NULL,
+              domain_id VARCHAR(64) NOT NULL,
+              theory_a DECIMAL(12,6) NULL,
+              theory_b DECIMAL(12,6) NULL,
+              theory_c DECIMAL(12,6) NULL,
+              actual_a DECIMAL(12,6) NULL,
+              actual_b DECIMAL(12,6) NULL,
+              actual_c DECIMAL(12,6) NULL,
+              corrected_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+              KEY idx_hole_normal_hole (hole_id),
+              KEY idx_hole_normal_domain (domain_id)
+            ) DEFAULT CHARSET=utf8mb4
+            """
+        )
+        cursor.execute(
+            """
+            CREATE TABLE IF NOT EXISTS process_parameters (
               param_id VARCHAR(64) PRIMARY KEY,
               domain_id VARCHAR(64) NOT NULL,
               process_id VARCHAR(64) NOT NULL,
-              drill_mode VARCHAR(64) NULL,
-              diameter_mm DECIMAL(10,3) NULL,
-              spindle_speed VARCHAR(32) NULL,
-              feed_speed VARCHAR(32) NULL,
-              foot_pressure VARCHAR(32) NULL,
-              fasten_type VARCHAR(64) NULL,
-              rivet_thickness VARCHAR(32) NULL,
-              oil_injection VARCHAR(32) NULL,
-              source_task_id INT NOT NULL,
-              generated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-              KEY idx_process_pram_domain (domain_id),
-              KEY idx_process_pram_process (process_id)
+              tool_id VARCHAR(64) NOT NULL DEFAULT 'TOOL-DRILL-6',
+              nominal_diameter DECIMAL(10,3) NULL,
+              press_force DECIMAL(10,3) NULL,
+              countersink_speed DECIMAL(10,3) NULL,
+              countersink_feed DECIMAL(10,3) NULL,
+              countersink_depth DECIMAL(10,3) NULL,
+              oil_enabled TINYINT NOT NULL DEFAULT 0,
+              oil_time DECIMAL(10,3) NULL,
+              advance_distance DECIMAL(10,3) NULL,
+              fast_feed DECIMAL(10,3) NULL,
+              fast_return DECIMAL(10,3) NULL,
+              slow_return_speed DECIMAL(10,3) NULL,
+              safe_value_layer_2 DECIMAL(10,3) NULL,
+              safe_value_layer_3 DECIMAL(10,3) NULL,
+              safe_value_layer_4 DECIMAL(10,3) NULL,
+              created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+              KEY idx_process_parameters_domain (domain_id),
+              KEY idx_process_parameters_process (process_id)
             ) DEFAULT CHARSET=utf8mb4
             """
         )
         cursor.execute(
             """
-            CREATE TABLE IF NOT EXISTS resource_bindings (
+            CREATE TABLE IF NOT EXISTS object_bindings (
               binding_id VARCHAR(64) PRIMARY KEY,
-              domain_id VARCHAR(64) NOT NULL,
-              process_id VARCHAR(64) NOT NULL,
-              equipment_id VARCHAR(64) NOT NULL,
-              binding_reason VARCHAR(255) NOT NULL,
-              KEY idx_resource_domain (domain_id),
-              KEY idx_resource_equipment (equipment_id)
-            ) DEFAULT CHARSET=utf8mb4
-            """
-        )
-        cursor.execute(
-            """
-            CREATE TABLE IF NOT EXISTS object_semantic_bindings (
-              binding_id VARCHAR(64) PRIMARY KEY,
-              owner_id VARCHAR(96) NOT NULL,
-              relation_name VARCHAR(64) NOT NULL,
-              object_id VARCHAR(64) NOT NULL,
-              semantic_class VARCHAR(64) NOT NULL,
-                description VARCHAR(255) NULL,
-              KEY idx_object_owner (owner_id),
-              KEY idx_object_semantic (semantic_class)
+              business_object_id VARCHAR(96) NOT NULL,
+              business_object_kind VARCHAR(64) NOT NULL,
+              file_object_id VARCHAR(64) NOT NULL,
+              file_usage VARCHAR(64) NOT NULL,
+              description VARCHAR(255) NULL,
+              KEY idx_object_binding_owner (business_object_id),
+              KEY idx_object_binding_kind (business_object_kind),
+              KEY idx_object_binding_usage (file_usage)
             ) DEFAULT CHARSET=utf8mb4
             """
         )
@@ -311,16 +339,65 @@ def ensure_runtime_schema() -> None:
     conn = mysql.connector.connect(**mysql_config())
     try:
         cursor = conn.cursor(dictionary=True)
+        cursor.execute(
+            """
+            CREATE TABLE IF NOT EXISTS data_integration_demo.object_bindings (
+              binding_id VARCHAR(64) PRIMARY KEY,
+              business_object_id VARCHAR(96) NOT NULL,
+              business_object_kind VARCHAR(64) NOT NULL,
+              file_object_id VARCHAR(64) NOT NULL,
+              file_usage VARCHAR(64) NOT NULL,
+              description VARCHAR(255) NULL,
+              KEY idx_object_binding_owner (business_object_id),
+              KEY idx_object_binding_kind (business_object_kind),
+              KEY idx_object_binding_usage (file_usage)
+            ) DEFAULT CHARSET=utf8mb4
+            """
+        )
+        cursor.execute("SHOW TABLES LIKE 'object_semantic_bindings'")
+        if cursor.fetchone():
+            cursor.execute(
+                """
+                INSERT INTO data_integration_demo.object_bindings(
+                  binding_id, business_object_id, business_object_kind, file_object_id, file_usage, description
+                )
+                SELECT binding_id,
+                       owner_id,
+                       CASE
+                         WHEN semantic_class IN ('DigitalModel','OntologyFile') THEN 'product_batch'
+                         WHEN semantic_class='ProcessDocument' THEN 'task_domain'
+                         WHEN semantic_class='Image' THEN 'hole'
+                         ELSE 'business_object'
+                       END,
+                       object_id,
+                       CASE
+                         WHEN semantic_class='DigitalModel' THEN 'geometry_model'
+                         WHEN semantic_class='ProcessDocument' THEN 'process_document'
+                         WHEN semantic_class='Image' THEN 'quality_image'
+                         WHEN semantic_class='OntologyFile' THEN 'ontology_file'
+                         ELSE LOWER(semantic_class)
+                       END,
+                       description
+                FROM data_integration_demo.object_semantic_bindings
+                ON DUPLICATE KEY UPDATE
+                  business_object_id=VALUES(business_object_id),
+                  business_object_kind=VALUES(business_object_kind),
+                  file_object_id=VALUES(file_object_id),
+                  file_usage=VALUES(file_usage),
+                  description=VALUES(description)
+                """
+            )
+            cursor.execute("DROP TABLE data_integration_demo.object_semantic_bindings")
         cursor.execute("DROP TABLE IF EXISTS data_integration_demo.product_task_process_equipment")
-        cursor.execute("SHOW COLUMNS FROM data_integration_demo.products")
+        cursor.execute("SHOW COLUMNS FROM data_integration_demo.product")
         product_columns = {row["Field"] for row in cursor.fetchall()}
         for column in ["source_schema", "source_table"]:
             if column in product_columns:
-                cursor.execute(f"ALTER TABLE data_integration_demo.products DROP COLUMN {column}")
+                cursor.execute(f"ALTER TABLE data_integration_demo.product DROP COLUMN {column}")
         if "material_profile" not in product_columns:
-            cursor.execute("ALTER TABLE data_integration_demo.products ADD COLUMN material_profile VARCHAR(255) NULL AFTER fixture_id")
+            cursor.execute("ALTER TABLE data_integration_demo.product ADD COLUMN material_profile VARCHAR(255) NULL AFTER fixture_id")
 
-        cursor.execute("SHOW COLUMNS FROM data_integration_demo.task_domains")
+        cursor.execute("SHOW COLUMNS FROM data_integration_demo.task_domain")
         domain_columns = {row["Field"] for row in cursor.fetchall()}
         obsolete_domain_columns = [
             "drill_mode",
@@ -334,7 +411,11 @@ def ensure_runtime_schema() -> None:
         ]
         for column in obsolete_domain_columns:
             if column in domain_columns:
-                cursor.execute(f"ALTER TABLE data_integration_demo.task_domains DROP COLUMN {column}")
+                cursor.execute(f"ALTER TABLE data_integration_demo.task_domain DROP COLUMN {column}")
+        if "equipment_id" not in domain_columns:
+            cursor.execute("ALTER TABLE data_integration_demo.task_domain ADD COLUMN equipment_id VARCHAR(64) NULL AFTER process_id")
+        if "allocation_note" in domain_columns:
+            cursor.execute("ALTER TABLE data_integration_demo.task_domain DROP COLUMN allocation_note")
         conn.commit()
     finally:
         conn.close()
@@ -447,23 +528,42 @@ def generation_candidates() -> list[dict]:
     _ensure_generation_schema()
     ensure_runtime_schema()
     sources = _holeschedule_sources(limit=100)
-    domain_rows = mysql_rows("SELECT domain_id, generated_at FROM task_domains")
+    domain_rows = mysql_rows("SELECT domain_id, generated_at FROM task_domain")
     generated_domains = {str(row["domain_id"]): row.get("generated_at") for row in domain_rows if row.get("domain_id")}
-    product_rows = mysql_rows("SELECT product_id, generated_at FROM products")
-    generated_products = {str(row["product_id"]): row.get("generated_at") for row in product_rows if row.get("product_id")}
+    product_rows = mysql_rows("SELECT product_id, generated_at FROM product")
+    generated_product = {str(row["product_id"]): row.get("generated_at") for row in product_rows if row.get("product_id")}
+    rows = []
     for item in sources:
         is_generated = item["domain_id"] in generated_domains
-        item["generated_product_id"] = item["product_id"] if is_generated else None
-        item["generated_task_id"] = item["task_id"] if is_generated else None
-        item["generated_domain_id"] = item["domain_id"] if is_generated else None
-        item["generated_at"] = generated_domains.get(item["domain_id"]) or generated_products.get(item["product_id"]) if is_generated else None
-    sources.sort(key=lambda item: (item["generated_task_id"] is not None, item["source_id"]))
-    return sources[:20]
+        rows.append(
+            {
+                "source_id": item["source_id"],
+                "source_table": f"{item['source_schema']}.{item['source_table']}",
+                "fixture_id": item["fixture_id"],
+                "sortie_code": item["sortie_code"],
+                "task_no": item["source_task_id"],
+                "hole_count": item["hole_count"],
+                "first_hole_id": item["first_hole_id"],
+                "last_hole_id": item["last_hole_id"],
+                "product_id": item["product_id"],
+                "task_id": item["task_id"],
+                "domain_id": item["domain_id"],
+                "generated_product_id": item["product_id"] if is_generated else None,
+                "generated_task_id": item["task_id"] if is_generated else None,
+                "generated_domain_id": item["domain_id"] if is_generated else None,
+                "generated_at": generated_domains.get(item["domain_id"]) or generated_product.get(item["product_id"]) if is_generated else None,
+                "_order": item["source_id"],
+            }
+        )
+    rows.sort(key=lambda item: (item["generated_task_id"] is not None, item["_order"]))
+    for item in rows:
+        item.pop("_order", None)
+    return rows[:20]
 
 
 def _pick_next_source() -> dict:
     for source in _holeschedule_sources(limit=100):
-        existing = mysql_rows("SELECT COUNT(*) AS n FROM task_domains WHERE domain_id=%s", (source["domain_id"],))
+        existing = mysql_rows("SELECT COUNT(*) AS n FROM task_domain WHERE domain_id=%s", (source["domain_id"],))
         if not existing or int(existing[0]["n"]) == 0:
             return source
     raise RuntimeError("没有待生成的 holeschedule 来源数据，请检查 ame.holeschedule。")
@@ -482,16 +582,16 @@ def _pick_available_equipment(cursor) -> str:
     cursor.execute(
         """
         SELECT e.equipment_id
-        FROM equipment_catalog e
-        LEFT JOIN resource_bindings r ON r.equipment_id=e.equipment_id
-        WHERE r.equipment_id IS NULL
+        FROM equipment e
+        LEFT JOIN task_domain d ON d.equipment_id=e.equipment_id
+        WHERE d.equipment_id IS NULL
         ORDER BY e.equipment_id
         LIMIT 1
         """
     )
     row = cursor.fetchone()
     if not row:
-        raise RuntimeError("没有空闲设备：当前约束为 1 个设备只能对应 1 个任务域。")
+        raise RuntimeError("没有空闲设备：当前约束为 1 个设备只对应 1 个任务域。")
     return str(row["equipment_id"])
 
 
@@ -505,10 +605,11 @@ def _insert_business_rows_from_source(source: dict) -> dict:
         batch_id = _safe_id(source["sortie_code"], f"SRC-{source_id:03d}")
         product_id = batch_id
         domain_id = f"DOMAIN-{source_id:03d}"
+        domain_seq = source_id
         task_id = f"TASK-{product_id}"
-        process_id = _first_value(cursor, "SELECT process_id FROM process_catalog ORDER BY process_id LIMIT 1", "PROC-DRILL")
+        process_id = _first_value(cursor, "SELECT process_id FROM process ORDER BY process_id LIMIT 1", "PROC-DRILL")
         equipment_id = _pick_available_equipment(cursor)
-        process_doc_object_id = _process_doc_id(source_id)
+        process_doc_object_id = _process_doc_id(domain_seq)
         cursor.execute(
             """
             SELECT FastenType, MaxMaterialThickness, MinMaterialThickness, RivetThickness
@@ -525,35 +626,36 @@ def _insert_business_rows_from_source(source: dict) -> dict:
             f"rivet_thickness={material_params.get('RivetThickness') or '-'}"
         )
 
-        cursor.execute("DELETE FROM object_semantic_bindings WHERE binding_id LIKE %s", (f"OSB-{source_id:03d}-%",))
-        cursor.execute("DELETE FROM resource_bindings WHERE domain_id=%s", (domain_id,))
-        cursor.execute("DELETE FROM process_pram WHERE domain_id=%s", (domain_id,))
-        cursor.execute("DELETE FROM hole_features WHERE domain_id=%s", (domain_id,))
-        cursor.execute("DELETE FROM task_domains WHERE domain_id=%s", (domain_id,))
+        cursor.execute("DELETE FROM object_bindings WHERE binding_id LIKE %s", (f"OSB-{source_id:03d}-%",))
+        cursor.execute("DELETE FROM process_parameters WHERE domain_id=%s", (domain_id,))
+        cursor.execute("DELETE FROM hole_measurement WHERE domain_id=%s", (domain_id,))
+        cursor.execute("DELETE FROM hole_normal_correction WHERE domain_id=%s", (domain_id,))
+        cursor.execute("DELETE FROM hole WHERE domain_id=%s", (domain_id,))
+        cursor.execute("DELETE FROM task_domain WHERE domain_id=%s", (domain_id,))
 
         cursor.execute(
             """
-            INSERT INTO products(product_id, product_batch, product_label, fixture_id, material_profile)
+            INSERT INTO product(product_id, product_batch, product_label, fixture_id, material_profile)
             VALUES(%s, %s, %s, %s, %s)
             ON DUPLICATE KEY UPDATE
               product_batch=VALUES(product_batch),
               product_label=VALUES(product_label),
               fixture_id=VALUES(fixture_id),
-              material_profile=COALESCE(products.material_profile, VALUES(material_profile))
+              material_profile=COALESCE(product.material_profile, VALUES(material_profile))
             """,
             (
                 product_id,
                 str(source["sortie_code"]),
-                f"批次{source['sortie_code']}",
+                f"Batch {source['sortie_code']}",
                 str(source["fixture_id"]),
                 material_profile,
             ),
         )
-        cursor.execute("SELECT COUNT(*) AS n FROM tasks WHERE taskID=%s AND taskType='Task'", (task_id,))
+        cursor.execute("SELECT COUNT(*) AS n FROM task WHERE taskID=%s AND taskType='Task'", (task_id,))
         if int(cursor.fetchone()["n"]) == 0:
             cursor.execute(
                 """
-                INSERT INTO tasks(taskID, taskCode, productID, planStart, planEnd, progress, status, parentTaskID, taskType, target_id)
+                INSERT INTO task(taskID, taskCode, productID, planStart, planEnd, progress, status, parentTaskID, taskType, target_id)
                 VALUES(%s, %s, %s, CURRENT_DATE(), CURRENT_DATE(), 0, 'PLANNED', NULL, 'Task', %s)
                 """,
                 (task_id, f"TASK-{product_id}", product_id, product_id),
@@ -561,7 +663,7 @@ def _insert_business_rows_from_source(source: dict) -> dict:
         else:
             cursor.execute(
                 """
-                UPDATE tasks
+                UPDATE task
                 SET productID=%s, target_id=%s
                 WHERE taskID=%s AND taskType='Task'
                 """,
@@ -569,10 +671,13 @@ def _insert_business_rows_from_source(source: dict) -> dict:
             )
         cursor.execute(
             """
-            INSERT INTO task_domains(domain_id, domain_code, domain_name, product_id, task_id, process_id, source_id, hole_count)
-            VALUES(%s, %s, %s, %s, %s, %s, %s, 3)
+            INSERT INTO task_domain(
+              domain_id, domain_code, domain_name, product_id, task_id, process_id,
+              equipment_id, domain_seq, hole_count
+            )
+            VALUES(%s, %s, %s, %s, %s, %s, %s, %s, 3)
             """,
-            (domain_id, f"DOMAIN-{source_id:03d}", f"任务域{source_id:03d}", product_id, task_id, process_id, source_id),
+            (domain_id, f"DOMAIN-{source_id:03d}", f"任务域{source_id:03d}", product_id, task_id, process_id, equipment_id, domain_seq),
         )
         cursor.execute(
             """
@@ -587,26 +692,29 @@ def _insert_business_rows_from_source(source: dict) -> dict:
         process_params = cursor.fetchone() or {}
         cursor.execute(
             """
-            INSERT INTO process_pram(
-              param_id, domain_id, process_id, drill_mode, diameter_mm,
-              spindle_speed, feed_speed, foot_pressure, fasten_type,
-              rivet_thickness, oil_injection, source_task_id
+            INSERT INTO process_parameters(
+              param_id, domain_id, process_id, tool_id, nominal_diameter,
+              press_force, countersink_speed, countersink_feed, oil_enabled
             )
-            VALUES(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            VALUES(%s, %s, %s, 'TOOL-DRILL-6', %s, %s, %s, %s, %s)
+            ON DUPLICATE KEY UPDATE
+              domain_id=VALUES(domain_id),
+              process_id=VALUES(process_id),
+              nominal_diameter=VALUES(nominal_diameter),
+              press_force=VALUES(press_force),
+              countersink_speed=VALUES(countersink_speed),
+              countersink_feed=VALUES(countersink_feed),
+              oil_enabled=VALUES(oil_enabled)
             """,
             (
                 f"PRAM-{source_id:03d}",
                 domain_id,
                 process_id,
-                process_params.get("DrillMode"),
                 process_params.get("Diameter"),
+                process_params.get("UpPress") or process_params.get("DownPress"),
                 process_params.get("RotVel1"),
                 process_params.get("Vel1"),
-                process_params.get("UpPress") or process_params.get("DownPress"),
-                process_params.get("FastenType"),
-                process_params.get("RivetThickness"),
-                process_params.get("OilInjection"),
-                source["source_task_id"],
+                1 if process_params.get("OilInjection") else 0,
             ),
         )
         cursor.execute(
@@ -615,6 +723,9 @@ def _insert_business_rows_from_source(source: dict) -> dict:
                    COALESCE(n.actual_x, n.theory_x, 0) AS x,
                    COALESCE(n.actual_y, n.theory_y, 0) AS y,
                    COALESCE(n.actual_z, n.theory_z, 0) AS z,
+                   n.theory_a AS nx, n.theory_b AS ny, n.theory_c AS nz,
+                   n.actual_a, n.actual_b, n.actual_c,
+                   m.DiamMeasResult, m.CounterSink,
                    COALESCE(CAST(dp.Diameter AS DECIMAL(10,3)), 10.000) AS diameter_mm
             FROM (
               SELECT DISTINCT HoleID, fixtureID, SortieCode
@@ -627,6 +738,10 @@ def _insert_business_rows_from_source(source: dict) -> dict:
               ON CAST(n.pointName AS CHAR)=CAST(h.HoleID AS CHAR)
              AND CAST(n.fixtureID AS CHAR)=CAST(h.fixtureID AS CHAR)
              AND CAST(n.SortieCode AS CHAR)=CAST(h.SortieCode AS CHAR)
+            LEFT JOIN ame.holesmeas m
+              ON CAST(m.HoleID AS CHAR)=CAST(h.HoleID AS CHAR)
+             AND CAST(m.fixtureID AS CHAR)=CAST(h.fixtureID AS CHAR)
+             AND CAST(m.SortieCode AS CHAR)=CAST(h.SortieCode AS CHAR)
             LEFT JOIN ame.drillprocess dp
               ON dp.ID=%s
             ORDER BY h.HoleID
@@ -638,58 +753,76 @@ def _insert_business_rows_from_source(source: dict) -> dict:
             raise RuntimeError("来源数据不足 3 个孔，无法生成任务域实例。")
 
         hole_ids: list[str] = []
-        for hole in holes:
-            hole_id = f"HOLE-{source['source_task_id']}-{batch_id}-{int(hole['HoleID']):06d}"
+        for index, hole in enumerate(holes, start=1):
+            hole_id = str(int(hole["HoleID"]))
             hole_ids.append(hole_id)
             cursor.execute(
                 """
-                INSERT INTO hole_features(hole_id, source_hole_id, domain_id, diameter_mm, x, y, z)
-                VALUES(%s, %s, %s, %s, %s, %s, %s)
+                INSERT INTO hole(hole_id, domain_id, diameter_mm, x, y, z)
+                VALUES(%s, %s, %s, %s, %s, %s)
                 """,
-                (hole_id, int(hole["HoleID"]), domain_id, hole["diameter_mm"], hole["x"], hole["y"], hole["z"]),
+                (hole_id, domain_id, hole["diameter_mm"], hole["x"], hole["y"], hole["z"]),
+            )
+            cursor.execute(
+                """
+                INSERT INTO hole_measurement(measurement_id, hole_id, domain_id, diameter_measured, countersink_depth)
+                VALUES(%s, %s, %s, %s, %s)
+                """,
+                (f"HMEAS-{source_id:03d}-{index:02d}", hole_id, domain_id, hole.get("DiamMeasResult"), hole.get("CounterSink")),
+            )
+            cursor.execute(
+                """
+                INSERT INTO hole_normal_correction(
+                  correction_id, hole_id, domain_id, theory_a, theory_b, theory_c, actual_a, actual_b, actual_c
+                )
+                VALUES(%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                """,
+                (
+                    f"HNORM-{source_id:03d}-{index:02d}",
+                    hole_id,
+                    domain_id,
+                    hole.get("nx"),
+                    hole.get("ny"),
+                    hole.get("nz"),
+                    hole.get("actual_a"),
+                    hole.get("actual_b"),
+                    hole.get("actual_c"),
+                ),
             )
 
-        cursor.execute(
-            """
-            INSERT INTO resource_bindings(binding_id, domain_id, process_id, equipment_id, binding_reason)
-            VALUES(%s, %s, %s, %s, '任务域按中心端映射规则分配设备')
-            """,
-            (f"BIND-{source_id:03d}", domain_id, process_id, equipment_id),
-        )
-
-        for semantic_class, object_id, owner_id, relation_name in [
-            ("DigitalModel", "OBJ-GEOM-001", product_id, "hasModel"),
-            ("ProcessDocument", process_doc_object_id, domain_id, "hasAttachment"),
-            ("Image", "OBJ-IMG-001", hole_ids[0], "hasAttachment"),
+        for file_usage, object_id, business_object_id, business_object_kind in [
+            ("geometry_model", "OBJ-GEOM-001", product_id, "product_batch"),
+            ("process_document", process_doc_object_id, domain_id, "task_domain"),
+            ("quality_image", "OBJ-IMG-001", f"{domain_id}:{hole_ids[0]}", "hole"),
         ]:
             cursor.execute("SELECT object_id FROM minio_objects WHERE object_id=%s LIMIT 1", (object_id,))
             if cursor.fetchone():
                 cursor.execute(
                     """
-                    INSERT INTO object_semantic_bindings(binding_id, owner_id, relation_name, object_id, semantic_class, description)
+                    INSERT INTO object_bindings(
+                      binding_id, business_object_id, business_object_kind, file_object_id, file_usage, description
+                    )
                     VALUES(%s, %s, %s, %s, %s, %s)
                     """,
                     (
-                        f"OSB-{source_id:03d}-{semantic_class}",
-                        owner_id,
-                        relation_name,
+                        f"OSB-{source_id:03d}-{file_usage}",
+                        business_object_id,
+                        business_object_kind,
                         object_id,
-                        semantic_class,
-                        f"source_id={source_id} generated {semantic_class} binding",
+                        file_usage,
+                        f"generated {file_usage} binding",
                     ),
                 )
 
         conn.commit()
         return {
-            "source": {
-                "source_id": source_id,
-                "source_schema": "ame",
-                "source_table": "holeschedule",
+            "input": {
                 "fixture_id": source["fixture_id"],
-                "sortie_code": source["sortie_code"],
-                "source_task_id": source["source_task_id"],
-                "source_hole_count": source["hole_count"],
+                "product_batch": source["sortie_code"],
+                "task_no": source["source_task_id"],
+                "hole_count": source["hole_count"],
             },
+            "internal": {"candidate_id": source_id},
             "product_id": product_id,
             "task_id": task_id,
             "task_domain_id": domain_id,
@@ -705,24 +838,23 @@ def _insert_business_rows_from_source(source: dict) -> dict:
 
 
 def _cleanup_business_rows(business: dict) -> None:
-    source_id = int(business["source"]["source_id"])
+    source_id = int(business["internal"]["candidate_id"])
     product_id = business["product_id"]
     task_id = business["task_id"]
     domain_id = business["task_domain_id"]
     conn = mysql.connector.connect(**mysql_config())
     try:
         cursor = conn.cursor(dictionary=True)
-        cursor.execute("DELETE FROM object_semantic_bindings WHERE binding_id LIKE %s", (f"OSB-{source_id:03d}-%",))
-        cursor.execute("DELETE FROM resource_bindings WHERE domain_id=%s", (domain_id,))
-        cursor.execute("DELETE FROM process_pram WHERE domain_id=%s", (domain_id,))
-        cursor.execute("DELETE FROM hole_features WHERE domain_id=%s", (domain_id,))
-        cursor.execute("DELETE FROM task_domains WHERE domain_id=%s", (domain_id,))
-        cursor.execute("SELECT COUNT(*) AS n FROM task_domains WHERE task_id=%s", (task_id,))
+        cursor.execute("DELETE FROM object_bindings WHERE binding_id LIKE %s", (f"OSB-{source_id:03d}-%",))
+        cursor.execute("DELETE FROM process_parameters WHERE domain_id=%s", (domain_id,))
+        cursor.execute("DELETE FROM hole WHERE domain_id=%s", (domain_id,))
+        cursor.execute("DELETE FROM task_domain WHERE domain_id=%s", (domain_id,))
+        cursor.execute("SELECT COUNT(*) AS n FROM task_domain WHERE task_id=%s", (task_id,))
         if int(cursor.fetchone()["n"]) == 0:
-            cursor.execute("DELETE FROM tasks WHERE taskID=%s AND taskType='Task'", (task_id,))
-        cursor.execute("SELECT COUNT(*) AS n FROM tasks WHERE target_id=%s AND taskType='Task'", (product_id,))
+            cursor.execute("DELETE FROM task WHERE taskID=%s AND taskType='Task'", (task_id,))
+        cursor.execute("SELECT COUNT(*) AS n FROM task WHERE target_id=%s AND taskType='Task'", (product_id,))
         if int(cursor.fetchone()["n"]) == 0:
-            cursor.execute("DELETE FROM products WHERE product_id=%s", (product_id,))
+            cursor.execute("DELETE FROM product WHERE product_id=%s", (product_id,))
         conn.commit()
     finally:
         conn.close()
@@ -730,27 +862,27 @@ def _cleanup_business_rows(business: dict) -> None:
 
 def _merge_object_resource(row: dict) -> None:
     labels = {
-        "DigitalModel": "DigitalModel",
-        "ProcessDocument": "ProcessDocument",
-        "Image": "Image",
-        "Document": "Document",
-        "OntologyFile": "OntologyFile",
+        "geometry_model": "DigitalModel",
+        "process_document": "ProcessDocument",
+        "quality_image": "Image",
+        "ontology_file": "OntologyFile",
     }
-    label = labels.get(row["semantic_class"], "ObjectResource")
+    label = labels.get(row["file_usage"], "Attachment")
     run_cypher(
         f"""
-        MERGE (o:DemoEntity:ObjectResource:{label} {{node_id:$node_id}})
+        MERGE (o:DemoEntity:ObjectResource:Attachment:{label} {{node_id:$node_id}})
         SET o.label=$label,
+            o.file_usage=$file_usage,
             o.bucket=$bucket,
             o.object_key=$object_key,
             o.content_type=$content_type,
             o.size_bytes=$size_bytes,
             o.storage_url=$storage_url,
-            o.ontology_version_id='DMO-V1',
-            o.source='minio_objects'
+            o.ontology_version_id='DMO-V1'
         """,
-        node_id=row["object_id"],
+        node_id=row["file_object_id"],
         label=row["object_key"],
+        file_usage=row["file_usage"],
         bucket=row["bucket"],
         object_key=row["object_key"],
         content_type=row["content_type"],
@@ -774,7 +906,7 @@ def _import_business_graph_to_neo4j() -> dict:
     nodes_loaded = 0
     edges_loaded = 0
 
-    for row in mysql_rows("SELECT product_id, product_label, product_batch, fixture_id, material_profile FROM products"):
+    for row in mysql_rows("SELECT product_id, product_label, product_batch, fixture_id, material_profile FROM product"):
         run_cypher(
             """
             MERGE (p:DemoEntity:Product {node_id:$node_id})
@@ -782,8 +914,7 @@ def _import_business_graph_to_neo4j() -> dict:
                 p.product_batch=$product_batch,
                 p.fixture_id=$fixture_id,
                 p.material_profile=$material_profile,
-                p.ontology_version_id='DMO-V1',
-                p.source='products'
+                p.ontology_version_id='DMO-V1'
             """,
             node_id=row["product_id"],
             label=row["product_label"],
@@ -793,7 +924,7 @@ def _import_business_graph_to_neo4j() -> dict:
         )
         nodes_loaded += 1
 
-    for row in mysql_rows("SELECT taskID, taskCode, progress, status, updated_at, target_id FROM tasks WHERE taskType='Task'"):
+    for row in mysql_rows("SELECT taskID, taskCode, progress, status, updated_at, target_id FROM task WHERE taskType='Task'"):
         run_cypher(
             """
             MERGE (t:DemoEntity:Task {node_id:$node_id})
@@ -801,11 +932,10 @@ def _import_business_graph_to_neo4j() -> dict:
                 t.progress=$progress,
                 t.status=$status,
                 t.updated_at=coalesce(toString($updated_at), toString(datetime())),
-                t.ontology_version_id='DMO-V1',
-                t.source='tasks'
+                t.ontology_version_id='DMO-V1'
             WITH t
             MATCH (p:DemoEntity:Product {node_id:$product_id})
-            MERGE (t)-[:operatesOn {ontology_version_id:'DMO-V1', source:'tasks'}]->(p)
+            MERGE (t)-[:operatesOn {ontology_version_id:'DMO-V1'}]->(p)
             """,
             node_id=row["taskID"],
             label=row["taskCode"] or row["taskID"],
@@ -817,15 +947,14 @@ def _import_business_graph_to_neo4j() -> dict:
         nodes_loaded += 1
         edges_loaded += 1
 
-    for row in mysql_rows("SELECT process_id, process_code, process_name, description FROM process_catalog"):
+    for row in mysql_rows("SELECT process_id, process_code, process_name, description FROM process"):
         run_cypher(
             """
             MERGE (p:DemoEntity:Process {node_id:$node_id})
             SET p.label=$label,
                 p.process_code=$process_code,
                 p.description=$description,
-                p.ontology_version_id='DMO-V1',
-                p.source='process_catalog'
+                p.ontology_version_id='DMO-V1'
             """,
             node_id=row["process_id"],
             label=row["process_name"],
@@ -834,7 +963,7 @@ def _import_business_graph_to_neo4j() -> dict:
         )
         nodes_loaded += 1
 
-    for row in mysql_rows("SELECT equipment_id, equipment_name, status, capability, updated_at FROM equipment_catalog"):
+    for row in mysql_rows("SELECT equipment_id, equipment_name, status, capability, updated_at FROM equipment"):
         run_cypher(
             """
             MERGE (e:DemoEntity:Equipment {node_id:$node_id})
@@ -842,8 +971,7 @@ def _import_business_graph_to_neo4j() -> dict:
                 e.status=$status,
                 e.capability=$capability,
                 e.updated_at=coalesce(toString($updated_at), toString(datetime())),
-                e.ontology_version_id='DMO-V1',
-                e.source='equipment_catalog'
+                e.ontology_version_id='DMO-V1'
             """,
             node_id=row["equipment_id"],
             label=row["equipment_name"],
@@ -853,20 +981,24 @@ def _import_business_graph_to_neo4j() -> dict:
         )
         nodes_loaded += 1
 
-    for row in mysql_rows("SELECT domain_id, domain_name, domain_code, task_id, process_id, hole_count FROM task_domains"):
+    for row in mysql_rows("SELECT domain_id, domain_name, domain_code, task_id, process_id, equipment_id, hole_count FROM task_domain"):
         run_cypher(
             """
             MERGE (d:DemoEntity:TaskDomain {node_id:$node_id})
             SET d.label=$label,
                 d.domain_code=$domain_code,
                 d.hole_count=$hole_count,
-                d.ontology_version_id='DMO-V1',
-                d.source='task_domains'
+                d.ontology_version_id='DMO-V1'
             WITH d
             MATCH (t:DemoEntity:Task {node_id:$task_id})
             MATCH (p:DemoEntity:Process {node_id:$process_id})
-            MERGE (d)-[:belongsTo {ontology_version_id:'DMO-V1', source:'task_domains'}]->(t)
-            MERGE (d)-[:requiresProcess {ontology_version_id:'DMO-V1', source:'task_domains'}]->(p)
+            MERGE (d)-[:belongsTo {ontology_version_id:'DMO-V1'}]->(t)
+            MERGE (d)-[:requiresProcess {ontology_version_id:'DMO-V1'}]->(p)
+            WITH d
+            OPTIONAL MATCH (e:DemoEntity:Equipment {node_id:$equipment_id})
+            FOREACH (_ IN CASE WHEN e IS NULL THEN [] ELSE [1] END |
+              MERGE (d)-[:allocatedTo {ontology_version_id:'DMO-V1'}]->(e)
+            )
             """,
             node_id=row["domain_id"],
             label=row["domain_name"],
@@ -874,93 +1006,80 @@ def _import_business_graph_to_neo4j() -> dict:
             hole_count=row["hole_count"],
             task_id=row["task_id"],
             process_id=row["process_id"],
+            equipment_id=row["equipment_id"],
         )
         nodes_loaded += 1
-        edges_loaded += 2
+        edges_loaded += 3
 
     for row in mysql_rows(
         """
-        SELECT param_id, domain_id, process_id, drill_mode, diameter_mm,
-               spindle_speed, feed_speed, foot_pressure, fasten_type,
-               rivet_thickness, oil_injection, source_task_id
-        FROM process_pram
+        SELECT param_id, domain_id, process_id, tool_id, nominal_diameter, press_force,
+               countersink_speed, countersink_feed, countersink_depth, oil_enabled,
+               oil_time, advance_distance, fast_feed, fast_return, slow_return_speed
+        FROM process_parameters
         """
     ):
         run_cypher(
             """
             MERGE (pp:DemoEntity:ProcessPrameter {node_id:$node_id})
             SET pp.label=$label,
-                pp.drill_mode=$drill_mode,
+                pp.tool_id=$tool_id,
                 pp.diameter_mm=$diameter_mm,
-                pp.spindle_speed=$spindle_speed,
-                pp.feed_speed=$feed_speed,
                 pp.foot_pressure=$foot_pressure,
-                pp.fasten_type=$fasten_type,
-                pp.rivet_thickness=$rivet_thickness,
-                pp.oil_injection=$oil_injection,
-                pp.source_task_id=$source_task_id,
-                pp.ontology_version_id='DMO-V1',
-                pp.source='process_pram'
+                pp.countersink_speed=$countersink_speed,
+                pp.countersink_feed=$countersink_feed,
+                pp.countersink_depth=$countersink_depth,
+                pp.oil_enabled=$oil_enabled,
+                pp.oil_time=$oil_time,
+                pp.advance_distance=$advance_distance,
+                pp.fast_feed=$fast_feed,
+                pp.fast_return=$fast_return,
+                pp.slow_return_speed=$slow_return_speed,
+                pp.ontology_version_id='DMO-V1'
             WITH pp
             MATCH (d:DemoEntity:TaskDomain {node_id:$domain_id})
             MATCH (p:DemoEntity:Process {node_id:$process_id})
-            MERGE (d)-[:hasProcessPram {ontology_version_id:'DMO-V1', source:'process_pram'}]->(pp)
-            MERGE (p)-[:hasProcessPram {ontology_version_id:'DMO-V1', source:'process_pram'}]->(pp)
+            MERGE (d)-[:hasProcessPram {ontology_version_id:'DMO-V1'}]->(pp)
+            MERGE (p)-[:hasProcessPram {ontology_version_id:'DMO-V1'}]->(pp)
             """,
             node_id=row["param_id"],
-            label=f"工艺参数{row['param_id']}",
-            drill_mode=row["drill_mode"],
-            diameter_mm=float(row["diameter_mm"]) if row["diameter_mm"] is not None else None,
-            spindle_speed=row["spindle_speed"],
-            feed_speed=row["feed_speed"],
-            foot_pressure=row["foot_pressure"],
-            fasten_type=row["fasten_type"],
-            rivet_thickness=row["rivet_thickness"],
-            oil_injection=row["oil_injection"],
-            source_task_id=row["source_task_id"],
+            label=f"Process parameter {row['param_id']}",
+            tool_id=row["tool_id"],
+            diameter_mm=float(row["nominal_diameter"]) if row["nominal_diameter"] is not None else None,
+            foot_pressure=float(row["press_force"]) if row["press_force"] is not None else None,
+            countersink_speed=float(row["countersink_speed"]) if row["countersink_speed"] is not None else None,
+            countersink_feed=float(row["countersink_feed"]) if row["countersink_feed"] is not None else None,
+            countersink_depth=float(row["countersink_depth"]) if row["countersink_depth"] is not None else None,
+            oil_enabled=bool(row["oil_enabled"]),
+            oil_time=float(row["oil_time"]) if row["oil_time"] is not None else None,
+            advance_distance=float(row["advance_distance"]) if row["advance_distance"] is not None else None,
+            fast_feed=float(row["fast_feed"]) if row["fast_feed"] is not None else None,
+            fast_return=float(row["fast_return"]) if row["fast_return"] is not None else None,
+            slow_return_speed=float(row["slow_return_speed"]) if row["slow_return_speed"] is not None else None,
             domain_id=row["domain_id"],
             process_id=row["process_id"],
         )
         nodes_loaded += 1
         edges_loaded += 2
 
-    for row in mysql_rows("SELECT binding_id, domain_id, equipment_id, process_id, binding_reason FROM resource_bindings"):
-        run_cypher(
-            """
-            MATCH (d:DemoEntity:TaskDomain {node_id:$domain_id})
-            MATCH (e:DemoEntity:Equipment {node_id:$equipment_id})
-            MERGE (d)-[r:allocatedTo {ontology_version_id:'DMO-V1', source:'resource_bindings'}]->(e)
-            SET r.binding_id=$binding_id,
-                r.process_id=$process_id,
-                r.binding_reason=$binding_reason
-            """,
-            domain_id=row["domain_id"],
-            equipment_id=row["equipment_id"],
-            binding_id=row["binding_id"],
-            process_id=row["process_id"],
-            binding_reason=row["binding_reason"],
-        )
-        edges_loaded += 1
-
-    for row in mysql_rows("SELECT hole_id, source_hole_id, domain_id, diameter_mm, x, y, z FROM hole_features"):
+    for row in mysql_rows("SELECT hole_id, domain_id, diameter_mm, x, y, z FROM hole"):
         run_cypher(
             """
             MERGE (h:DemoEntity:HoleFeature {node_id:$node_id})
             SET h.label=$label,
-                h.source_hole_id=$source_hole_id,
+                h.hole_id=$hole_id,
                 h.diameter_mm=$diameter_mm,
                 h.x=$x,
                 h.y=$y,
                 h.z=$z,
-                h.ontology_version_id='DMO-V1',
-                h.source='hole_features'
+                h.ontology_version_id='DMO-V1'
             WITH h
             MATCH (d:DemoEntity:TaskDomain {node_id:$domain_id})
-            MERGE (d)-[:contains {ontology_version_id:'DMO-V1', source:'hole_features'}]->(h)
+            MERGE (d)-[:contains {ontology_version_id:'DMO-V1'}]->(h)
             """,
-            node_id=row["hole_id"],
-            label=f"孔{row['source_hole_id']}",
-            source_hole_id=row["source_hole_id"],
+            node_id=f"{row['domain_id']}:{row['hole_id']}",
+            label=f"Hole {row['hole_id']}",
+            hole_id=row["hole_id"],
             diameter_mm=float(row["diameter_mm"]),
             x=float(row["x"]),
             y=float(row["y"]),
@@ -972,42 +1091,30 @@ def _import_business_graph_to_neo4j() -> dict:
 
     object_rows = mysql_rows(
         """
-        SELECT b.owner_id, b.relation_name, b.semantic_class, o.*
-        FROM object_semantic_bindings b
-        JOIN minio_objects o ON o.object_id=b.object_id
+        SELECT b.business_object_id, b.business_object_kind, b.file_usage, b.file_object_id, o.*
+        FROM object_bindings b
+        JOIN minio_objects o ON o.object_id=b.file_object_id
         """
     )
     for row in object_rows:
         _merge_object_resource(row)
         nodes_loaded += 1
-        if row["relation_name"] == "hasModel":
-            run_cypher(
-                """
-                MATCH (owner:DemoEntity:Product {node_id:$owner_id})
-                MATCH (obj:DemoEntity:ObjectResource {node_id:$object_id})
-                MERGE (owner)-[:hasModel {ontology_version_id:'DMO-V1', source:'object_semantic_bindings'}]->(obj)
-                """,
-                owner_id=row["owner_id"],
-                object_id=row["object_id"],
-            )
-            edges_loaded += 1
-        elif row["relation_name"] == "hasAttachment":
-            run_cypher(
-                """
-                MATCH (owner:DemoEntity {node_id:$owner_id})
-                MATCH (obj:DemoEntity:ObjectResource {node_id:$object_id})
-                MERGE (owner)-[:hasAttachment {ontology_version_id:'DMO-V1', source:'object_semantic_bindings'}]->(obj)
-                """,
-                owner_id=row["owner_id"],
-                object_id=row["object_id"],
-            )
-            edges_loaded += 1
+        run_cypher(
+            """
+            MATCH (owner:DemoEntity {node_id:$owner_id})
+            MATCH (obj:DemoEntity:Attachment {node_id:$object_id})
+            MERGE (owner)-[:hasAttachment {ontology_version_id:'DMO-V1'}]->(obj)
+            """,
+            owner_id=row["business_object_id"],
+            object_id=row["file_object_id"],
+        )
+        edges_loaded += 1
 
     return {
         "nodes_loaded": nodes_loaded,
         "edges_loaded": edges_loaded,
         "node_mappings": 7,
-        "relation_mappings": 8,
+        "relation_mappings": 7,
     }
 
 
@@ -1026,15 +1133,15 @@ def generate_next_panel_instance(confirm: bool = False) -> dict:
             _cleanup_business_rows(business)
             raise
         steps = [
-            {"step": "读取来源", "detail": f"从 ame.holeschedule 选择 source_id={business['source']['source_id']} 的未生成批次。"},
+            {"step": "读取批次数据", "detail": "选择下一条未生成的 holeschedule 批次数据。"},
             {
-                "step": "写入 MySQL 业务表",
-                "detail": f"写入 Product={business['product_id']}、Task={business['task_id']}、TaskDomain={business['task_domain_id']}、HoleFeature={len(business['holes'])} 个。",
+                "step": "写入 MySQL 中心端业务表",
+                "detail": (
+                    f"写入 product={business['product_id']}、task={business['task_id']}"
+                    f"、task_domain={business['task_domain_id']}、hole={len(business['holes'])} 个；孔测量结果进入 hole_measurement，法向修正进入 hole_normal_correction。"
+                ),
             },
-            {
-                "step": "按本体语义入图",
-                "detail": "生成 Task→Product、TaskDomain→Task、TaskDomain→Equipment、TaskDomain→HoleFeature 等有向关系。",
-            },
+            {"step": "按本体语义入图", "detail": "生成 Task->Product、TaskDomain->Task、TaskDomain->Equipment、TaskDomain->HoleFeature 等有向关系。"},
             {
                 "step": "生成 Neo4j 实例图",
                 "detail": f"生成/更新节点 {graph_result.get('nodes_loaded', 0)} 个，关系 {graph_result.get('edges_loaded', 0)} 条。",
@@ -1042,8 +1149,19 @@ def generate_next_panel_instance(confirm: bool = False) -> dict:
         ]
         return {
             "executed": True,
-            "message": f"已基于 holeschedule 来源生成 {business['product_id']} 的实例图。",
-            "generated": business,
+            "message": f"已基于 holeschedule 批次生成 {business['product_id']} 的实例图。",
+            "generated": {
+                "fixture_id": business["input"]["fixture_id"],
+                "product_batch": business["input"]["product_batch"],
+                "task_no": business["input"]["task_no"],
+                "hole_count": business["input"]["hole_count"],
+                "product_id": business["product_id"],
+                "task_id": business["task_id"],
+                "task_domain_id": business["task_domain_id"],
+                "process_id": business["process_id"],
+                "equipment_id": business["equipment_id"],
+                "holes": business["holes"],
+            },
             "steps": steps,
             **graph_result,
         }

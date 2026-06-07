@@ -5,9 +5,6 @@
         <h2>本体与图谱建模</h2>
         <p>通过本体和映射规则，将多源数据组织为统一语义图谱，而不是简单复制数据库表结构。</p>
       </div>
-      <div class="head-actions">
-        <button class="btn" @click="load">运行校验</button>
-      </div>
     </div>
 
     <div class="cards four">
@@ -18,7 +15,10 @@
     </div>
 
     <IndustrialPanel title="本体版本管理">
-      <el-table :data="versions" size="small">
+      <div class="version-note">
+        已发布版本默认只读。需要修改时，请在“本体结构视图”中基于当前版本进入“版本修订中”，系统会先复制为新版本，后续修改不会污染历史版本。
+      </div>
+      <el-table :data="visibleVersions" size="small">
         <el-table-column prop="version_id" label="版本号" width="160" />
         <el-table-column prop="status" label="状态" width="120" />
         <el-table-column prop="description" label="版本说明" />
@@ -33,11 +33,32 @@
 
     <IndustrialPanel title="本体结构视图">
       <template #actions>
-        <el-select v-model="selectedVersion" size="small" class="version-select" @change="loadVersionData">
-          <el-option v-for="item in versions" :key="item.version_id" :label="`${item.version_id}｜${item.status}`" :value="item.version_id" />
+        <el-select v-model="selectedVersion" size="small" class="version-select" @change="selectVersion">
+          <el-option
+            v-for="item in versionOptions"
+            :key="item.version_id"
+            :label="`${item.version_id}｜${item.status}`"
+            :value="item.version_id"
+          />
         </el-select>
-        <button class="btn mini primary" @click="openVersionDialog">发布新版本</button>
+        <button v-if="!revisionMode" class="btn mini primary" @click="openVersionDialog">基于当前版本修订</button>
+        <template v-else>
+          <button class="btn mini primary" @click="finishRevision">完成修订</button>
+          <button class="btn mini danger" @click="discardCurrentRevision">放弃修订</button>
+        </template>
       </template>
+
+      <div class="revision-bar" :class="{ active: revisionMode }">
+        <template v-if="revisionMode">
+          <strong>版本修订中</strong>
+          <span>基于 {{ revisionBaseVersion }} 创建，当前修改只作用于 {{ selectedVersion }}；完成修订后才进入版本管理列表，放弃修订则直接丢弃。</span>
+        </template>
+        <template v-else>
+          <strong>历史版本保护</strong>
+          <span>当前为只读查看态。修改本体前请先进入版本修订，避免影响已发布版本。</span>
+        </template>
+      </div>
+
       <div class="ontology-editor">
         <div ref="ontologyChartRef" class="ontology-chart"></div>
         <div class="ontology-side">
@@ -52,83 +73,37 @@
               </tr>
             </tbody>
           </table>
-          <div v-else class="empty-tip">在图中点击本体类节点或关系边，可查看属性并进行编辑、删除。</div>
+          <div v-else class="empty-tip">在图中点击本体类节点或关系边，可查看属性。进入版本修订后可编辑、删除或新增。</div>
           <div class="ontology-side-actions">
-            <button class="btn primary" @click="openClassDialog()">新增类</button>
-            <button class="btn primary" @click="openRelationDialog()">新增关系</button>
-            <button class="btn" :disabled="!selectedOntology" @click="editSelected">修改选中</button>
-            <button class="btn danger" :disabled="!selectedOntology" @click="deleteSelected">删除选中</button>
+            <button class="btn primary" :disabled="!revisionMode" @click="openClassDialog()">新增类</button>
+            <button class="btn primary" :disabled="!revisionMode" @click="openRelationDialog()">新增关系</button>
+            <button class="btn" :disabled="!revisionMode || !selectedOntology" @click="editSelected">修改选中</button>
+            <button class="btn danger" :disabled="!revisionMode || !selectedOntology" @click="deleteSelected">删除选中</button>
           </div>
         </div>
       </div>
     </IndustrialPanel>
 
-    <IndustrialPanel title="本体类管理">
-      <template #actions>
-        <button class="btn mini primary" @click="openClassDialog()">新增本体类</button>
-      </template>
-      <el-table :data="classes" size="small" height="330">
-        <el-table-column prop="name" label="类名" width="180" />
-        <el-table-column prop="label" label="中文标签" width="180" />
-        <el-table-column prop="comment" label="语义说明" />
-        <el-table-column label="启用" width="100">
-          <template #default="{ row }"><el-switch v-model="row.active" @change="toggleClass(row)" /></template>
-        </el-table-column>
-        <el-table-column label="操作" width="170" fixed="right">
-          <template #default="{ row }">
-            <button class="btn mini" @click="openClassDialog(row)">修改</button>
-            <button class="btn mini danger" @click="openDeleteDialog('class', row)">删除</button>
-          </template>
-        </el-table-column>
-      </el-table>
-    </IndustrialPanel>
-
-    <IndustrialPanel title="本体关系管理">
-      <template #actions>
-        <button class="btn mini primary" @click="openRelationDialog()">新增本体关系</button>
-      </template>
-      <el-table :data="relations" size="small" height="330">
-        <el-table-column prop="rule_id" label="规则ID" width="150" />
-        <el-table-column prop="name" label="关系名" width="150" />
-        <el-table-column prop="domain" label="Domain" width="170" />
-        <el-table-column prop="range" label="Range" width="170" />
-        <el-table-column prop="comment" label="语义说明" />
-        <el-table-column label="启用" width="100">
-          <template #default="{ row }"><el-switch v-model="row.active" @change="toggleRelation(row)" /></template>
-        </el-table-column>
-        <el-table-column label="操作" width="170" fixed="right">
-          <template #default="{ row }">
-            <button class="btn mini" @click="openRelationDialog(row)">修改</button>
-            <button class="btn mini danger" @click="openDeleteDialog('relation', row)">删除</button>
-          </template>
-        </el-table-column>
-      </el-table>
-    </IndustrialPanel>
-
     <IndustrialPanel title="数据源字段到图谱节点的映射">
-      <template #actions>
-        <button class="btn mini primary" @click="openClassMappingDialog()">新增类映射</button>
-      </template>
       <el-table :data="classMappings" size="small" height="320">
         <el-table-column prop="class_name" label="本体类" width="180" />
         <el-table-column prop="source_table" label="源表" width="220" />
         <el-table-column prop="id_field" label="ID 字段" width="150" />
         <el-table-column prop="label_field" label="显示字段" width="150" />
         <el-table-column prop="property_fields_json" label="业务属性字段" />
-        <el-table-column label="启用" width="90"><template #default="{ row }">{{ row.active ? '是' : '否' }}</template></el-table-column>
+        <el-table-column label="启用" width="90">
+          <template #default="{ row }">{{ row.active ? '是' : '否' }}</template>
+        </el-table-column>
         <el-table-column label="操作" width="180" fixed="right">
           <template #default="{ row }">
-            <button class="btn mini" @click="openClassMappingDialog(row)">修改</button>
-            <button class="btn mini danger" @click="openDeleteDialog('classMapping', row)">删除</button>
+            <button class="btn mini" :disabled="!revisionMode" @click="openClassMappingDialog(row)">修改</button>
+            <button class="btn mini danger" :disabled="!revisionMode" @click="openDeleteDialog('classMapping', row)">删除</button>
           </template>
         </el-table-column>
       </el-table>
     </IndustrialPanel>
 
     <IndustrialPanel title="数据源字段到图谱关系的映射">
-      <template #actions>
-        <button class="btn mini primary" @click="openRelationMappingDialog()">新增关系映射</button>
-      </template>
       <el-table :data="relationMappings" size="small" height="320">
         <el-table-column prop="rule_id" label="规则ID" width="160" />
         <el-table-column prop="relation_name" label="本体关系" width="150" />
@@ -136,11 +111,13 @@
         <el-table-column prop="from_field" label="source 字段" width="160" />
         <el-table-column prop="to_field" label="target 字段" width="160" />
         <el-table-column prop="property_fields_json" label="关系属性字段" />
-        <el-table-column label="启用" width="90"><template #default="{ row }">{{ row.active ? '是' : '否' }}</template></el-table-column>
+        <el-table-column label="启用" width="90">
+          <template #default="{ row }">{{ row.active ? '是' : '否' }}</template>
+        </el-table-column>
         <el-table-column label="操作" width="180" fixed="right">
           <template #default="{ row }">
-            <button class="btn mini" @click="openRelationMappingDialog(row)">修改</button>
-            <button class="btn mini danger" @click="openDeleteDialog('relationMapping', row)">删除</button>
+            <button class="btn mini" :disabled="!revisionMode" @click="openRelationMappingDialog(row)">修改</button>
+            <button class="btn mini danger" :disabled="!revisionMode" @click="openDeleteDialog('relationMapping', row)">删除</button>
           </template>
         </el-table-column>
       </el-table>
@@ -153,26 +130,46 @@
       </el-table>
     </IndustrialPanel>
 
-    <el-dialog v-model="versionDialog" title="发布新版本" width="560px" class="industrial-dialog">
+    <el-dialog v-model="versionDialog" title="基于当前版本修订" width="560px" class="industrial-dialog">
       <div class="confirm-card version-confirm">
         <div class="confirm-icon">V</div>
         <div>
-          <strong>从 {{ selectedVersion }} 发布一个新的正式本体版本</strong>
-          <p>当前图中的类、关系和映射规则会复制到新版本；发布后可在“本体版本管理”中选择启用哪个版本。</p>
+          <strong>基于 {{ selectedVersion }} 创建可编辑的新版本</strong>
+          <p>系统会先复制当前版本的类、关系和映射规则，再进入“版本修订中”。后续编辑只作用于新版本，不会修改 {{ selectedVersion }}。</p>
         </div>
       </div>
-      <div class="dialog-form"><label>新版本号</label><el-input v-model="versionForm.version_id" placeholder="例如 DMO-V2" /><label>版本说明</label><el-input v-model="versionForm.description" type="textarea" :rows="3" /></div>
-      <template #footer><button class="btn" :disabled="versionPublishing" @click="versionDialog = false">取消</button><button class="btn primary" :disabled="versionPublishing" @click="submitVersion">{{ versionPublishing ? '发布中...' : '发布版本' }}</button></template>
+      <div class="dialog-form">
+        <label>目标版本号</label>
+        <el-input v-model="versionForm.version_id" placeholder="例如 DMO-V2" />
+        <label>版本说明</label>
+        <el-input v-model="versionForm.description" type="textarea" :rows="3" />
+      </div>
+      <template #footer>
+        <button class="btn" :disabled="versionPublishing" @click="versionDialog = false">取消</button>
+        <button class="btn primary" :disabled="versionPublishing" @click="submitVersion">
+          {{ versionPublishing ? '创建中...' : '进入版本修订' }}
+        </button>
+      </template>
     </el-dialog>
 
     <el-dialog v-model="classDialog" :title="classDialogMode === 'create' ? '新增本体类' : '修改本体类'" width="620px" class="industrial-dialog">
-      <div class="dialog-form"><label>类名</label><el-input v-model="classForm.name" :disabled="classDialogMode === 'edit'" /><label>中文标签</label><el-input v-model="classForm.label" /><label>语义说明</label><el-input v-model="classForm.comment" type="textarea" :rows="3" /><el-switch v-model="classForm.active" active-text="启用" inactive-text="停用" /></div>
+      <div class="dialog-form">
+        <label>类名</label><el-input v-model="classForm.name" :disabled="classDialogMode === 'edit'" />
+        <label>中文标签</label><el-input v-model="classForm.label" />
+        <label>语义说明</label><el-input v-model="classForm.comment" type="textarea" :rows="3" />
+        <el-switch v-model="classForm.active" active-text="启用" inactive-text="停用" />
+      </div>
       <template #footer><button class="btn" @click="classDialog = false">取消</button><button class="btn primary" @click="submitClass">保存</button></template>
     </el-dialog>
 
     <el-dialog v-model="relationDialog" :title="relationDialogMode === 'create' ? '新增本体关系' : '修改本体关系'" width="720px" class="industrial-dialog">
       <div class="dialog-form two-col">
-        <label>规则ID</label><el-input v-model="relationForm.rule_id" :disabled="relationDialogMode === 'edit'" />
+        <template v-if="relationDialogMode === 'edit'">
+          <label>规则ID</label><el-input v-model="relationForm.rule_id" disabled />
+        </template>
+        <template v-else>
+          <label>规则ID</label><div class="auto-id-tip">系统自动分配数字编号，用于区分同名关系规则</div>
+        </template>
         <label>关系名</label><el-input v-model="relationForm.name" />
         <label>Domain</label><el-select v-model="relationForm.domain"><el-option v-for="c in classes" :key="c.name" :label="c.name" :value="c.name" /></el-select>
         <label>Range</label><el-select v-model="relationForm.range"><el-option v-for="c in classes" :key="c.name" :label="c.name" :value="c.name" /></el-select>
@@ -214,7 +211,10 @@
     </el-dialog>
 
     <el-dialog v-model="deleteDialog" title="删除确认" width="520px" class="industrial-dialog">
-      <div class="delete-text"><strong>{{ deleteTitle }}</strong><p>当前删除会直接从 Neo4j 中移除对应节点和关系；删除后不会再参与数据入图校验。</p></div>
+      <div class="delete-text">
+        <strong>{{ deleteTitle }}</strong>
+        <p>当前删除会从当前修订版本中移除对应对象；删除后不再参与数据入图校验。</p>
+      </div>
       <template #footer><button class="btn" @click="deleteDialog = false">取消</button><button class="btn danger" @click="submitDelete">确认删除</button></template>
     </el-dialog>
   </div>
@@ -227,7 +227,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } 
 import IndustrialCard from '../components/IndustrialCard.vue'
 import IndustrialPanel from '../components/IndustrialPanel.vue'
 import {
-  activateVersion, addClass, addRelation, deleteClass, deleteClassMapping, deleteRelation, deleteRelationMapping,
+  activateVersion, addClass, addRelation, completeRevision, deleteClass, deleteClassMapping, deleteRelation, deleteRelationMapping, discardRevision,
   getClassMappings, getClasses, getRelations, getRelationMappings, getValidation, getVersions,
   publishVersion, saveClassMapping, saveRelationMapping, setClassActive, setRelationActive,
   updateClass, updateRelation
@@ -243,6 +243,8 @@ const validation = ref<any>({})
 const ontologyChartRef = ref<HTMLDivElement>()
 let ontologyChart: echarts.ECharts | undefined
 
+const revisionMode = ref(false)
+const revisionBaseVersion = ref('')
 const versionDialog = ref(false)
 const versionPublishing = ref(false)
 const classDialog = ref(false)
@@ -264,6 +266,13 @@ const classMappingForm = reactive<any>({ class_name: '', source_table: '', sourc
 const relationMappingForm = reactive<any>({ rule_id: '', source_table: '', source_alias: 's', join_clause: '', where_clause: '', from_field: '', to_field: '', property_fields_json: '', active: true })
 
 const activeMappingCount = computed(() => classMappings.value.filter((x) => x.active).length + relationMappings.value.filter((x) => x.active).length)
+const visibleVersions = computed(() => {
+  return versions.value.filter((item) => item.status !== 'REVISING')
+})
+const versionOptions = computed(() => {
+  if (!revisionMode.value) return visibleVersions.value
+  return versions.value.filter((item) => item.status !== 'REVISING' || item.version_id === selectedVersion.value)
+})
 const validationRows = computed(() => [
   { item: '缺少类映射', result: (validation.value.missing_class_mappings || []).filter(Boolean).join(', ') || '通过' },
   { item: '缺少关系映射', result: (validation.value.missing_relation_mappings || []).filter(Boolean).join(', ') || '通过' },
@@ -401,10 +410,18 @@ async function loadVersionData() {
     getRelationMappings(selectedVersion.value),
     getValidation(selectedVersion.value)
   ])
+  selectedOntology.value = null
   await nextTick()
   renderOntologyChart()
 }
-function resultMessage(result: any) { result?.ok === false ? ElMessage.warning(result.message || '操作未完成') : ElMessage.success(result?.message || '操作完成') }
+function resultMessage(result: any) {
+  result?.ok === false ? ElMessage.warning(result.message || '操作未完成') : ElMessage.success(result?.message || '操作完成')
+}
+function requireRevision() {
+  if (revisionMode.value) return true
+  ElMessage.warning('已发布版本为只读。请先点击“基于当前版本修订”，再进行新增、修改或删除。')
+  return false
+}
 function nextVersionId() {
   const ids = versions.value.map((item) => String(item.version_id || ''))
   const nums = ids
@@ -417,13 +434,42 @@ function nextVersionId() {
 function openVersionDialog() {
   Object.assign(versionForm, {
     version_id: nextVersionId(),
-    description: `基于 ${selectedVersion.value} 调整本体结构后发布的新版本`
+    description: `基于 ${selectedVersion.value} 修订形成的新版本`
   })
   versionDialog.value = true
 }
-async function selectVersion(versionId: string) { selectedVersion.value = versionId; await loadVersionData() }
-function openClassDialog(row?: any) { classDialogMode.value = row ? 'edit' : 'create'; Object.assign(classForm, row ? { name: row.name, label: row.label, comment: row.comment, active: row.active } : { name: '', label: '', comment: '', active: true }); classDialog.value = true }
+async function selectVersion(versionId: string) {
+  if (revisionMode.value && versionId !== selectedVersion.value) {
+    revisionMode.value = false
+    revisionBaseVersion.value = ''
+  }
+  selectedVersion.value = versionId
+  await loadVersionData()
+}
+async function finishRevision() {
+  const r = await completeRevision(selectedVersion.value)
+  resultMessage(r)
+  revisionMode.value = false
+  revisionBaseVersion.value = ''
+  await load()
+}
+async function discardCurrentRevision() {
+  const baseVersion = revisionBaseVersion.value
+  const r = await discardRevision(selectedVersion.value)
+  resultMessage(r)
+  revisionMode.value = false
+  revisionBaseVersion.value = ''
+  selectedVersion.value = baseVersion || versions.value.find((item) => item.status === 'ACTIVE')?.version_id || 'DMO-V1'
+  await load()
+}
+function openClassDialog(row?: any) {
+  if (!requireRevision()) return
+  classDialogMode.value = row ? 'edit' : 'create'
+  Object.assign(classForm, row ? { name: row.name, label: row.label, comment: row.comment, active: row.active } : { name: '', label: '', comment: '', active: true })
+  classDialog.value = true
+}
 function openRelationDialog(row?: any) {
+  if (!requireRevision()) return
   relationDialogMode.value = row ? 'edit' : 'create'
   const selectedClass = selectedOntology.value?.type === 'class' ? selectedOntology.value.row.name : ''
   Object.assign(
@@ -434,37 +480,128 @@ function openRelationDialog(row?: any) {
   )
   relationDialog.value = true
 }
-function openClassMappingDialog(row?: any) { classMappingMode.value = row ? 'edit' : 'create'; Object.assign(classMappingForm, row ? { source_alias: 's', active: true, ...row } : { class_name: '', source_table: '', source_alias: 's', id_field: '', label_field: '', join_clause: '', where_clause: '', property_fields_json: '', active: true }); classMappingDialog.value = true }
-function openRelationMappingDialog(row?: any) { relationMappingMode.value = row ? 'edit' : 'create'; Object.assign(relationMappingForm, row ? { source_alias: 's', active: true, ...row } : { rule_id: '', source_table: '', source_alias: 's', join_clause: '', where_clause: '', from_field: '', to_field: '', property_fields_json: '', active: true }); relationMappingDialog.value = true }
-function openDeleteDialog(type: 'class' | 'relation' | 'classMapping' | 'relationMapping', row: any) { deleteTarget.value = { type, row }; deleteDialog.value = true }
-function editSelected() { if (!selectedOntology.value) return; selectedOntology.value.type === 'class' ? openClassDialog(selectedOntology.value.row) : openRelationDialog(selectedOntology.value.row) }
-function deleteSelected() { if (!selectedOntology.value) return; selectedOntology.value.type === 'class' ? openDeleteDialog('class', selectedOntology.value.row) : openDeleteDialog('relation', selectedOntology.value.row) }
+function openClassMappingDialog(row?: any) {
+  if (!requireRevision()) return
+  classMappingMode.value = row ? 'edit' : 'create'
+  Object.assign(classMappingForm, row ? { source_alias: 's', active: true, ...row } : { class_name: '', source_table: '', source_alias: 's', id_field: '', label_field: '', join_clause: '', where_clause: '', property_fields_json: '', active: true })
+  classMappingDialog.value = true
+}
+function openRelationMappingDialog(row?: any) {
+  if (!requireRevision()) return
+  relationMappingMode.value = row ? 'edit' : 'create'
+  Object.assign(relationMappingForm, row ? { source_alias: 's', active: true, ...row } : { rule_id: '', source_table: '', source_alias: 's', join_clause: '', where_clause: '', from_field: '', to_field: '', property_fields_json: '', active: true })
+  relationMappingDialog.value = true
+}
+function openDeleteDialog(type: 'class' | 'relation' | 'classMapping' | 'relationMapping', row: any) {
+  if (!requireRevision()) return
+  deleteTarget.value = { type, row }
+  deleteDialog.value = true
+}
+function editSelected() {
+  if (!selectedOntology.value) return
+  selectedOntology.value.type === 'class' ? openClassDialog(selectedOntology.value.row) : openRelationDialog(selectedOntology.value.row)
+}
+function deleteSelected() {
+  if (!selectedOntology.value) return
+  selectedOntology.value.type === 'class' ? openDeleteDialog('class', selectedOntology.value.row) : openDeleteDialog('relation', selectedOntology.value.row)
+}
 
-async function setActiveVersion(versionId: string) { const r = await activateVersion(versionId); resultMessage(r); selectedVersion.value = versionId; await load() }
+async function setActiveVersion(versionId: string) {
+  const r = await activateVersion(versionId)
+  resultMessage(r)
+  revisionMode.value = false
+  revisionBaseVersion.value = ''
+  selectedVersion.value = versionId
+  await load()
+}
 async function submitVersion() {
   if (versionPublishing.value) return
+  const baseVersion = selectedVersion.value
   versionPublishing.value = true
   try {
-    const r = await publishVersion({ source_version: selectedVersion.value, ...versionForm })
+    const r = await publishVersion({ source_version: baseVersion, ...versionForm })
     resultMessage(r)
     if (r?.ok !== false) {
       versionDialog.value = false
       selectedVersion.value = r.version_id || versionForm.version_id
+      revisionBaseVersion.value = baseVersion
+      revisionMode.value = true
     }
     await load()
   } catch (error: any) {
-    ElMessage.error(error?.message || '发布版本失败')
+    ElMessage.error(error?.message || '创建修订版本失败')
   } finally {
     versionPublishing.value = false
   }
 }
-async function submitClass() { const payload = { version_id: selectedVersion.value, label: classForm.label, comment: classForm.comment, active: classForm.active }; const r = classDialogMode.value === 'create' ? await addClass({ ...payload, name: classForm.name }) : await updateClass(classForm.name, payload); resultMessage(r); if (r?.ok !== false) classDialog.value = false; await loadVersionData() }
-async function submitRelation() { const payload = { version_id: selectedVersion.value, ...relationForm }; const r = relationDialogMode.value === 'create' ? await addRelation(payload) : await updateRelation(relationForm.rule_id, payload); resultMessage(r); if (r?.ok !== false) relationDialog.value = false; await loadVersionData() }
-async function submitClassMapping() { if (!classMappingForm.class_name) return ElMessage.warning('请选择本体类'); const r = await saveClassMapping(classMappingForm.class_name, { version_id: selectedVersion.value, ...classMappingForm }); resultMessage(r); if (r?.ok !== false) classMappingDialog.value = false; await loadVersionData() }
-async function submitRelationMapping() { if (!relationMappingForm.rule_id) return ElMessage.warning('请选择本体关系'); const r = await saveRelationMapping(relationMappingForm.rule_id, { version_id: selectedVersion.value, ...relationMappingForm }); resultMessage(r); if (r?.ok !== false) relationMappingDialog.value = false; await loadVersionData() }
-async function submitDelete() { if (!deleteTarget.value) return; const { type, row } = deleteTarget.value; const r = type === 'class' ? await deleteClass(row.name, selectedVersion.value) : type === 'relation' ? await deleteRelation(row.rule_id, selectedVersion.value) : type === 'classMapping' ? await deleteClassMapping(row.class_name, selectedVersion.value) : await deleteRelationMapping(row.rule_id, selectedVersion.value); resultMessage(r); deleteDialog.value = false; selectedOntology.value = null; await loadVersionData() }
-async function toggleClass(row: any) { resultMessage(await setClassActive(row.name, { version_id: selectedVersion.value, active: row.active })); renderOntologyChart() }
-async function toggleRelation(row: any) { resultMessage(await setRelationActive(row.rule_id, { version_id: selectedVersion.value, active: row.active })); renderOntologyChart() }
+async function submitClass() {
+  if (!requireRevision()) return
+  const payload = { version_id: selectedVersion.value, label: classForm.label, comment: classForm.comment, active: classForm.active }
+  const r = classDialogMode.value === 'create' ? await addClass({ ...payload, name: classForm.name }) : await updateClass(classForm.name, payload)
+  resultMessage(r)
+  if (r?.ok !== false) classDialog.value = false
+  await loadVersionData()
+}
+async function submitRelation() {
+  if (!requireRevision()) return
+  const payload = {
+    version_id: selectedVersion.value,
+    ...relationForm,
+    rule_id: relationDialogMode.value === 'create' ? '' : relationForm.rule_id
+  }
+  const r = relationDialogMode.value === 'create' ? await addRelation(payload) : await updateRelation(relationForm.rule_id, payload)
+  resultMessage(r)
+  if (r?.ok !== false) relationDialog.value = false
+  await loadVersionData()
+}
+async function submitClassMapping() {
+  if (!requireRevision()) return
+  if (!classMappingForm.class_name) return ElMessage.warning('请选择本体类')
+  const r = await saveClassMapping(classMappingForm.class_name, { version_id: selectedVersion.value, ...classMappingForm })
+  resultMessage(r)
+  if (r?.ok !== false) classMappingDialog.value = false
+  await loadVersionData()
+}
+async function submitRelationMapping() {
+  if (!requireRevision()) return
+  if (!relationMappingForm.rule_id) return ElMessage.warning('请选择本体关系')
+  const r = await saveRelationMapping(relationMappingForm.rule_id, { version_id: selectedVersion.value, ...relationMappingForm })
+  resultMessage(r)
+  if (r?.ok !== false) relationMappingDialog.value = false
+  await loadVersionData()
+}
+async function submitDelete() {
+  if (!requireRevision()) return
+  if (!deleteTarget.value) return
+  const { type, row } = deleteTarget.value
+  const r = type === 'class'
+    ? await deleteClass(row.name, selectedVersion.value)
+    : type === 'relation'
+      ? await deleteRelation(row.rule_id, selectedVersion.value)
+      : type === 'classMapping'
+        ? await deleteClassMapping(row.class_name, selectedVersion.value)
+        : await deleteRelationMapping(row.rule_id, selectedVersion.value)
+  resultMessage(r)
+  deleteDialog.value = false
+  selectedOntology.value = null
+  await loadVersionData()
+}
+async function toggleClass(row: any) {
+  if (!requireRevision()) {
+    await loadVersionData()
+    return
+  }
+  resultMessage(await setClassActive(row.name, { version_id: selectedVersion.value, active: row.active }))
+  renderOntologyChart()
+}
+async function toggleRelation(row: any) {
+  if (!requireRevision()) {
+    await loadVersionData()
+    return
+  }
+  resultMessage(await setRelationActive(row.rule_id, { version_id: selectedVersion.value, active: row.active }))
+  renderOntologyChart()
+}
 
 watch([classes, relations, selectedOntology], () => nextTick(renderOntologyChart), { deep: true })
 onMounted(load)
@@ -473,3 +610,39 @@ onBeforeUnmount(() => {
   ontologyChart?.dispose()
 })
 </script>
+
+<style scoped>
+.version-note,
+.revision-bar {
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border: 1px solid rgba(62, 180, 255, .22);
+  border-radius: 8px;
+  background: rgba(8, 39, 72, .52);
+  color: #9ec8e8;
+  font-size: 13px;
+}
+.revision-bar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.revision-bar strong {
+  color: #56d7ff;
+}
+.revision-bar.active {
+  border-color: rgba(83, 214, 255, .5);
+  box-shadow: inset 0 0 18px rgba(22, 129, 211, .18);
+}
+.auto-id-tip {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border: 1px solid rgba(62, 180, 255, .22);
+  border-radius: 6px;
+  background: rgba(8, 39, 72, .45);
+  color: #9ec8e8;
+  font-size: 13px;
+}
+</style>

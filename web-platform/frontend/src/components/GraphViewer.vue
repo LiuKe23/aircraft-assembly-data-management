@@ -17,7 +17,13 @@ function nodeColor(nodeClass: string) {
   if (nodeClass === 'Task') return '#ff8a2a'
   if (nodeClass === 'Equipment') return '#ff5f6d'
   if (nodeClass === 'Process') return '#8c6cff'
+  if (['DigitalModel', 'ProcessDocument', 'Image', 'OntologyFile'].includes(nodeClass)) return '#6f8fab'
   return '#8fb3d6'
+}
+
+function shortText(value: string, maxLength = 8) {
+  const text = String(value || '')
+  return text.length > maxLength ? `${text.slice(0, maxLength - 1)}...` : text
 }
 
 function render() {
@@ -43,8 +49,12 @@ function render() {
           overflow: 'truncate',
           width: 58,
           formatter: (p: any) => {
-            const name = String(p.name || '')
-            return name.length > 8 ? `${name.slice(0, 7)}…` : name
+            const node = p.data.value || {}
+            const name = shortText(node.displayLabel || node.label || node.id || '')
+            if (['DigitalModel', 'ProcessDocument', 'Image', 'OntologyFile'].includes(node.class)) {
+              return `${name}\n${node.class}`
+            }
+            return name
           }
         },
         edgeLabel: { show: true, color: '#9edcff', fontSize: 10, formatter: (p: any) => p.data.relation },
@@ -57,7 +67,7 @@ function render() {
         },
         data: props.nodes.map((node) => ({
           id: node.id,
-          name: node.label || node.id,
+          name: node.displayLabel || node.label || node.id,
           value: node,
           itemStyle: { color: nodeColor(node.class) },
           category: node.class

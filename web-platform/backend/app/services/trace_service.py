@@ -26,8 +26,8 @@ def task_trace(task_id: str) -> dict:
             OPTIONAL MATCH (domain:TaskDomain)-[:belongsTo]->(task)
             OPTIONAL MATCH (domain)-[:allocatedTo]->(eq:Equipment)
             OPTIONAL MATCH (domain)-[:requiresProcess]->(proc:Process)
-            OPTIONAL MATCH (domain)-[:hasAttachment]->(doc:ProcessDocument)
-            OPTIONAL MATCH (product)-[:hasModel]->(model:DigitalModel)
+            OPTIONAL MATCH (domain)-[:hasAttachment]->(doc:Attachment:ProcessDocument)
+            OPTIONAL MATCH (product)-[:hasAttachment]->(model:Attachment:DigitalModel)
             RETURN task.node_id AS task_id, task.label AS task_label, task.progress AS progress,
                    task.status AS task_status, task.updated_at AS task_updated_at,
                    product.node_id AS product_id, product.label AS product_label,

@@ -8,6 +8,8 @@ export const getRelationMappings = (version = 'DMO-V1') => getJson<any[]>(`/api/
 export const getValidation = (version = 'DMO-V1') => getJson<any>(`/api/ontology/validation?version_id=${version}`)
 export const publishVersion = (payload: any) => postJson<any>('/api/ontology/versions', payload)
 export const activateVersion = (versionId: string) => postJson<any>(`/api/ontology/versions/${encodeURIComponent(versionId)}/activate`, {})
+export const completeRevision = (versionId: string) => postJson<any>(`/api/ontology/versions/${encodeURIComponent(versionId)}/complete`, {})
+export const discardRevision = (versionId: string) => postJson<any>(`/api/ontology/versions/${encodeURIComponent(versionId)}/discard`, {})
 export const addClass = (payload: any) => postJson<any>('/api/ontology/classes', payload)
 export const updateClass = (name: string, payload: any) => putJson<any>(`/api/ontology/classes/${encodeURIComponent(name)}`, payload)
 export const setClassActive = (name: string, payload: any) => patchJson<any>(`/api/ontology/classes/${encodeURIComponent(name)}/active`, payload)

@@ -3,6 +3,7 @@ import SystemManagement from '../views/SystemManagement.vue'
 import ResourceManagement from '../views/ResourceManagement.vue'
 import OntologyModeling from '../views/OntologyModeling.vue'
 import GraphTrace from '../views/GraphTrace.vue'
+import AssemblyData from '../views/AssemblyData.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -11,6 +12,7 @@ const router = createRouter({
     { path: '/system', name: 'system', component: SystemManagement },
     { path: '/resources', name: 'resources', component: ResourceManagement },
     { path: '/ontology', name: 'ontology', component: OntologyModeling },
+    { path: '/assembly-data', name: 'assembly-data', component: AssemblyData },
     { path: '/trace', name: 'trace', component: GraphTrace }
   ]
 })

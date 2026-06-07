@@ -33,6 +33,15 @@ def mysql_rows(sql: str, params: tuple[Any, ...] | None = None) -> list[dict[str
 
 
 @contextmanager
+def mysql_connection():
+    conn = mysql.connector.connect(**mysql_config())
+    try:
+        yield conn
+    finally:
+        conn.close()
+
+
+@contextmanager
 def neo4j_session():
     driver = GraphDatabase.driver(settings.neo4j_uri, auth=(settings.neo4j_user, settings.neo4j_password))
     try:

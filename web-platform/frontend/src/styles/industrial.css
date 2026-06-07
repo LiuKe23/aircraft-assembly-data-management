@@ -165,7 +165,25 @@ body {
 .detail-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .detail-table th, .detail-table td { border-bottom: 1px solid rgba(111,177,230,.22); padding: 10px 9px; text-align: left; }
 .detail-table th { color:#a9d7ff; background:rgba(35,99,154,.32); }
-.el-table { --el-table-bg-color: transparent; --el-table-tr-bg-color: transparent; --el-table-header-bg-color: rgba(35,99,154,.32); --el-table-text-color: #e7f5ff; --el-table-header-text-color:#a9d7ff; --el-table-border-color: rgba(111,177,230,.22); }
+.el-table {
+  --el-table-bg-color: transparent;
+  --el-table-tr-bg-color: transparent;
+  --el-table-header-bg-color: rgba(35,99,154,.32);
+  --el-table-row-hover-bg-color: rgba(22,135,255,.18);
+  --el-table-current-row-bg-color: rgba(57,200,255,.20);
+  --el-table-text-color: #e7f5ff;
+  --el-table-header-text-color:#a9d7ff;
+  --el-table-border-color: rgba(111,177,230,.22);
+}
+.el-table .el-table__body tr:hover > td.el-table__cell,
+.el-table .el-table__body tr.hover-row > td.el-table__cell {
+  background-color: rgba(22,135,255,.18) !important;
+  color: #e7f5ff !important;
+}
+.el-table .el-table__body tr:hover > td.el-table__cell .cell,
+.el-table .el-table__body tr.hover-row > td.el-table__cell .cell {
+  color: #e7f5ff !important;
+}
 .el-input__wrapper, .el-select__wrapper { background:#071d35 !important; box-shadow:0 0 0 1px #2b6b9f inset !important; }
 .el-select__placeholder, .el-input__inner { color: var(--text) !important; }
 .el-textarea__inner {
@@ -357,6 +375,17 @@ body {
   background:rgba(21,110,84,.48);
   color:#bcffe0;
 }
+.status-pill.wait {
+  border-color:rgba(255,179,71,.45);
+  background:rgba(110,78,21,.42);
+  color:#ffdca2;
+}
+.table-caption {
+  margin: 12px 0 0;
+  color:#a9d7ff;
+  font-size:13px;
+  font-weight:700;
+}
 .process-note {
   margin-bottom:12px;
   padding:12px 14px;
@@ -391,10 +420,22 @@ body {
   border-radius:8px;
   background:#061728;
 }
+.chart-grid,
+.table-grid {
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0, 1fr));
+  gap:18px;
+  margin-bottom:18px;
+}
+.sensor-chart {
+  width:100%;
+  height:310px;
+}
 @media (max-width: 1100px) {
   .app-shell { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr; }
   .top-bar { grid-column: 1; }
   .four, .two { grid-template-columns: 1fr; }
+  .chart-grid, .table-grid { grid-template-columns: 1fr; }
   .ontology-graph-layout { grid-template-columns: 1fr; }
   .ontology-editor { grid-template-columns: 1fr; }
 }

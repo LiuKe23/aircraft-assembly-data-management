@@ -3,7 +3,7 @@
     <div class="page-head">
       <div>
         <h2>图谱查询与追溯分析</h2>
-        <p>基于 Neo4j 实现跨产品批次、任务域、孔、任务、设备和文件资源的数据关联查询。</p>
+        <p>基于 Neo4j 实现跨产品、任务域、孔、设备、工艺和文件资源的关联查询与追溯分析。</p>
       </div>
       <div class="head-actions">
         <button class="btn primary" @click="loadGraph">查询图谱</button>
@@ -15,11 +15,11 @@
       <div class="filter-grid">
         <div class="filter-item wide">
           <label>查询对象</label>
-          <el-select v-model="query.nodeId" filterable placeholder="选择产品批次 / 任务域 / 任务 / 设备 / 文件">
+          <el-select v-model="query.nodeId" filterable placeholder="选择产品 / 任务域 / 任务 / 设备 / 文件">
             <el-option
               v-for="item in graphOptions"
               :key="item.node_id"
-              :label="`${item.label} / ${item.node_id}`"
+              :label="optionLabel(item)"
               :value="item.node_id"
             />
           </el-select>
@@ -69,7 +69,7 @@
           <tbody>
             <tr><th>节点ID</th><td>{{ selectedNode?.id || selectedProps.node_id || '-' }}</td></tr>
             <tr><th>名称</th><td>{{ selectedNode?.label || selectedProps.label || '-' }}</td></tr>
-            <tr><th>类型</th><td>{{ selectedNode?.class || selectedNodeLabels.join(', ') || '-' }}</td></tr>
+            <tr><th>类型</th><td>{{ displayNodeType }}</td></tr>
             <tr v-for="item in detailRows" :key="item.key">
               <th>{{ item.label }}</th>
               <td>{{ item.value }}</td>
@@ -90,7 +90,7 @@
     <IndustrialPanel title="任务域追溯示例">
       <div class="query-row">
         <el-select v-model="taskId" filterable @change="loadTrace">
-          <el-option v-for="item in tasks" :key="item.task_id" :label="`${item.label || item.task_id} / ${item.task_id}`" :value="item.task_id" />
+          <el-option v-for="item in tasks" :key="item.task_id" :label="optionLabel(item)" :value="item.task_id" />
         </el-select>
         <button class="btn" @click="loadTrace">查询追溯</button>
       </div>
@@ -115,13 +115,7 @@
         <el-table-column prop="z" label="Z" />
         <el-table-column label="图片对象">
           <template #default="{ row }">
-            <button
-              v-if="row.image_id"
-              class="btn tiny"
-              @click="openImage(row)"
-            >
-              查看图片
-            </button>
+            <button v-if="row.image_id" class="btn tiny" @click="openImage(row)">查看图片</button>
             <span v-else>-</span>
           </template>
         </el-table-column>
@@ -166,6 +160,22 @@ const trace = ref<any>({ context: {}, holes: [] })
 const imageDialog = ref(false)
 const imagePreview = ref<any>({})
 
+const attachmentChildLabels = ['DigitalModel', 'ProcessDocument', 'Image', 'OntologyFile']
+
+function looksGarbled(value: string) {
+  return /\?\?|Ã|Â|ä|å|æ|ç|è|é|툽|늴|�|[\u0080-\u00ff]/.test(value)
+}
+
+function optionLabel(item: any) {
+  const text = String(item?.label || item?.name || '').trim()
+  if (text && !looksGarbled(text)) return text
+  const id = String(item?.node_id || item?.task_id || '').trim()
+  if (id.startsWith('DOMAIN-')) return `Task Domain ${id.replace('DOMAIN-', '')}`
+  if (id.startsWith('TASK-')) return id
+  if (/^[0-9A-Z]+$/.test(id)) return `Batch ${id}`
+  return id || '-'
+}
+
 const traceRows = computed(() => {
   const c = trace.value.context || {}
   return [
@@ -175,8 +185,17 @@ const traceRows = computed(() => {
     { relation: 'TaskDomain requiresProcess Process', source: c.task_domain_id, target: c.process_id },
     { relation: 'TaskDomain contains HoleFeature', source: c.task_domain_id, target: '孔特征列表' },
     { relation: 'TaskDomain hasAttachment ProcessDocument', source: c.task_domain_id, target: c.doc_id },
-    { relation: 'Product hasModel DigitalModel', source: c.product_id, target: c.model_id }
+    { relation: 'Product hasAttachment DigitalModel', source: c.product_id, target: c.model_id }
   ]
+})
+
+const displayNodeType = computed(() => {
+  const className = selectedNode.value?.class || selectedNodeLabels.value.find((item) => item !== 'DemoEntity')
+  if (!className) return '-'
+  if (selectedNodeLabels.value.includes('Attachment') && attachmentChildLabels.includes(className)) {
+    return `${className}（继承自 Attachment）`
+  }
+  return className
 })
 
 const detailRows = computed(() => {
@@ -199,14 +218,11 @@ const detailRows = computed(() => {
       ['hole_count', '孔数量']
     ],
     ProcessPrameter: [
-      ['drill_mode', '制孔模式'],
       ['diameter_mm', '孔径'],
-      ['spindle_speed', '主轴转速'],
-      ['feed_speed', '进给速度'],
       ['foot_pressure', '压脚压力'],
-      ['fasten_type', '紧固件类型'],
-      ['rivet_thickness', '铆钉厚度'],
-      ['oil_injection', '油雾量']
+      ['countersink_speed', '锪窝转速'],
+      ['countersink_feed', '锪窝进给'],
+      ['tool_id', '刀具编号']
     ],
     Equipment: [
       ['status', '设备状态'],
@@ -214,30 +230,17 @@ const detailRows = computed(() => {
       ['updated_at', '更新时间']
     ],
     HoleFeature: [
-      ['source_hole_id', '来源孔号'],
+      ['hole_id', '孔编号'],
       ['diameter_mm', '孔径'],
       ['x', 'X'],
       ['y', 'Y'],
       ['z', 'Z']
     ],
-    ProcessDocument: [
-      ['bucket', '存储桶'],
-      ['object_key', '文件路径'],
-      ['content_type', '文件类型'],
-      ['size_bytes', '文件大小']
-    ],
-    Image: [
-      ['bucket', '存储桶'],
-      ['object_key', '图片路径'],
-      ['content_type', '文件类型'],
-      ['size_bytes', '文件大小']
-    ],
-    DigitalModel: [
-      ['bucket', '存储桶'],
-      ['object_key', '数模路径'],
-      ['content_type', '文件类型'],
-      ['size_bytes', '文件大小']
-    ]
+    ProcessDocument: fileRows('工艺文档路径'),
+    Image: fileRows('图片路径'),
+    DigitalModel: fileRows('数模路径'),
+    OntologyFile: fileRows('本体文件路径'),
+    Attachment: fileRows('文件路径')
   }
   const selected = groups[className] || [
     ['status', '状态'],
@@ -249,6 +252,16 @@ const detailRows = computed(() => {
     .map(([key, label]) => ({ key, label, value: p[key] }))
     .filter((item) => item.value !== undefined && item.value !== null && item.value !== '')
 })
+
+function fileRows(pathLabel: string): Array<[string, string]> {
+  return [
+    ['file_usage', '文件用途'],
+    ['bucket', '存储桶'],
+    ['object_key', pathLabel],
+    ['content_type', '文件类型'],
+    ['size_bytes', '文件大小']
+  ]
+}
 
 async function selectNode(node: any) {
   selectedNode.value = node

@@ -10,6 +10,23 @@ def safe_name(value: str) -> bool:
     return bool(re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", value or ""))
 
 
+def next_relation_rule_id(version_id: str) -> str:
+    rows = run_cypher(
+        """
+        MATCH (:OntologyVersion {version_id:$version_id})-[:HAS_RELATION]->(r:OntologyRelation)
+        RETURN r.rule_id AS rule_id
+        """,
+        version_id=version_id,
+    )
+    max_no = 0
+    for row in rows:
+        rule_id = str(row.get("rule_id") or "")
+        match = re.fullmatch(r"RULE-(\d+)", rule_id) or re.fullmatch(r"(\d+)", rule_id)
+        if match:
+            max_no = max(max_no, int(match.group(1)))
+    return f"RULE-{max_no + 1:03d}"
+
+
 def versions() -> list[dict]:
     return safe_call(
         lambda: run_cypher(
@@ -108,12 +125,9 @@ def publish_version(source_version: str, new_version: str, description: str) -> 
             try:
                 tx.run(
                     """
-                    MATCH (v:OntologyVersion)
-                    SET v.status='INACTIVE', v.updated_at=datetime()
-                    WITH count(v) AS _
                     CREATE (:OntologyVersion {
                       version_id:$new_version,
-                      status:'ACTIVE',
+                      status:'REVISING',
                       description:$description,
                       created_at:datetime(),
                       updated_at:datetime()
@@ -236,7 +250,7 @@ def publish_version(source_version: str, new_version: str, description: str) -> 
             except Exception:
                 tx.rollback()
                 raise
-        return {"ok": True, "message": f"已发布 {new_version}", "version_id": new_version}
+        return {"ok": True, "message": f"已进入版本修订：{new_version}", "version_id": new_version}
     except Exception as exc:
         return {"ok": False, "message": f"发布失败：{exc}"}
 
@@ -257,6 +271,45 @@ def activate_version(version_id: str) -> dict:
         version_id=version_id,
     )
     return {"ok": True, "message": f"已启用版本 {version_id}。", "version_id": version_id}
+
+
+def complete_revision(version_id: str) -> dict:
+    rows = run_cypher(
+        """
+        MATCH (v:OntologyVersion {version_id:$version_id})
+        WHERE v.status='REVISING'
+        SET v.status='INACTIVE', v.updated_at=datetime()
+        RETURN v.version_id AS version_id
+        """,
+        version_id=version_id,
+    )
+    if not rows:
+        return {"ok": False, "message": f"未找到修订中的版本 {version_id}。"}
+    return {"ok": True, "message": f"已完成修订：{version_id}", "version_id": version_id}
+
+
+def discard_revision(version_id: str) -> dict:
+    rows = run_cypher(
+        """
+        MATCH (v:OntologyVersion {version_id:$version_id})
+        WHERE v.status='REVISING'
+        WITH v
+        OPTIONAL MATCH (v)-[:HAS_CLASS|HAS_RELATION]->(x)
+        WITH v, collect(x) AS xs
+        UNWIND (xs + [v]) AS n
+        OPTIONAL MATCH (n)-[:HAS_CLASS_MAPPING|HAS_RELATION_MAPPING]->(m)
+        WITH collect(n) + collect(m) AS nodes
+        UNWIND nodes AS node
+        WITH DISTINCT node WHERE node IS NOT NULL
+        DETACH DELETE node
+        RETURN count(node) AS deleted
+        """,
+        version_id=version_id,
+    )
+    deleted = rows[0]["deleted"] if rows else 0
+    if not deleted:
+        return {"ok": False, "message": f"未找到可放弃的修订版本 {version_id}。"}
+    return {"ok": True, "message": f"已放弃修订：{version_id}"}
 
 
 def add_class(version_id: str, name: str, label: str, comment: str) -> dict:
@@ -314,7 +367,7 @@ def update_class(version_id: str, name: str, label: str, comment: str, active: b
 def add_relation(version_id: str, rule_id: str, name: str, label: str, domain: str, range_: str, comment: str) -> dict:
     if not safe_name(name):
         return {"ok": False, "message": "关系名只能使用英文、数字、下划线，并以字母开头。"}
-    rule_id = rule_id or f"{name}_{domain}_{range_}"
+    rule_id = rule_id or next_relation_rule_id(version_id)
     existing = run_cypher(
         """
         MATCH (r:OntologyRelation {version_id:$version_id, rule_id:$rule_id})

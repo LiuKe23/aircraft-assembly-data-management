@@ -10,6 +10,7 @@
         <RouterLink to="/system">系统管理</RouterLink>
         <RouterLink to="/resources">数据资源管理</RouterLink>
         <RouterLink to="/ontology">本体与图谱建模</RouterLink>
+        <RouterLink to="/assembly-data">装配数据展示</RouterLink>
         <RouterLink to="/trace">图谱查询与追溯分析</RouterLink>
       </nav>
     </aside>
