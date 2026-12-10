@@ -1,0 +1,11 @@
+fastapi==0.136.3
+uvicorn[standard]==0.48.0
+pydantic==2.14.1
+mysql-connector-python
+neo4j
+minio
+python-multipart
+PyLD==3.3.0
+httpx==0.28.1
+rdflib==7.1.4
+pyshacl==0.30.1
